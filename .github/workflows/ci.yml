@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:memory
+      - run: npm run test:engine-browser
       - run: npm run test:preview
       - run: npx playwright test
       - uses: actions/upload-artifact@v4

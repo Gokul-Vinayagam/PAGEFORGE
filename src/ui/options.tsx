@@ -128,8 +128,8 @@ export function Options({ settings }: { settings: Settings }): ReactNode {
       <section className="privacy-note">
         <h2>Private starts with less access.</h2>
         <p>
-          This build uses local storage and temporary access to the tab you invoke it on. It makes
-          no external requests, reads no form values, and requests no persistent website access.
+          Page tools use temporary tab access. Downloads request access to the host you choose and
+          fetch only your direct URL. No telemetry or form values are collected.
         </p>
       </section>
     </PageLayout>

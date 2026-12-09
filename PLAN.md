@@ -2,7 +2,7 @@
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,
 remote configuration, or application server. Complete phases in order and commit
-at each boundary. Phase 11 is optional. Only Phase 1 is authorized in this delivery.
+at each boundary. Phase 11 is optional. Phase 2 is authorized in this delivery. Do not begin Phase 3.
 
 ## Phase 1 — Skeleton
 
@@ -13,17 +13,20 @@ at each boundary. Phase 11 is optional. Only Phase 1 is authorized in this deliv
 - [x] README: setup, architecture, permission rationale, privacy, limits, manual checks.
 - [x] Run checks, record outcomes, commit phase.
 
-- [ ] Acceptance gate before Phase 2: execute packaged-extension e2e on an unrestricted
-      browser runner and complete the Chrome/Edge manual checklist. This environment
-      denied Chromium's profile socket; these checks remain unverified.
+- [x] Phase 1 acceptance completed by the user on Chrome and Edge, including the
+      manual checklist and `npm run test:e2e` (reported 2026-12-09). No failures reported.
 
 ## Phase 2 — Download engine
 
-- [ ] HEAD/Range validation; 1–16 segments; backoff, pause/resume/cancel; speed and host caps.
-- [ ] IndexedDB segment state; OPFS streaming; user-selected output; bounded small-file fallback.
-- [ ] Restart recovery with ETag/Last-Modified validation; optional SHA-256; manager progress/ETA.
-- [ ] Local Range-capable server tests (200 fallback, 206, 416, changed validators, failures).
-- [ ] Document run/manual checks (large file, pause/resume, restart), validate, commit.
+- [x] HEAD/Range validation; 1–16 segments; backoff, pause/resume/cancel; speed and host caps.
+- [x] IndexedDB segment state; OPFS streaming; user-selected output; bounded small-file fallback.
+- [x] Restart recovery with ETag/Last-Modified validation; optional SHA-256; manager progress/ETA.
+- [x] Local Range-capable server tests (200 fallback, 206, 416, changed validators, failures).
+- [x] Document run/manual checks (large file, pause/resume, restart), validate, commit.
+
+- [ ] Phase 2 acceptance: Chrome + Edge manual checklist and full packaged-extension
+      Playwright run. Browser worker/OPFS tests pass here; full Chromium launch is
+      blocked by the sandbox profile-socket restriction. See `docs/PHASE-2.md`.
 
 ## Phase 3 — Download integration
 
@@ -117,8 +120,14 @@ at each boundary. Phase 11 is optional. Only Phase 1 is authorized in this deliv
 
 ## Delivery log
 
-Phase 1 implemented and prepared for commit `feat: scaffold PageForge MV3 extension (phase 1)`.
+Phase 1 committed as `6673937` — `feat: scaffold PageForge MV3 extension (phase 1)`.
 Lint/format, strict TypeScript, build, 48 unit tests and 3 UI preview tests pass.
 Packaged-extension e2e cannot start here because the sandbox denies Chromium's profile
-socket; full Chrome/Edge acceptance remains open. See `docs/PHASE-1.md`.
-No Phase 2 feature work has started.
+socket in this environment. See the original `docs/PHASE-1.md` delivery record.
+Phase 1 acceptance is now complete based on the user's Chrome/Edge and e2e results.
+Phase 2 implemented: durable segmented engine, streaming OPFS, worker/offscreen host,
+manual manager, recovery, SHA-256, and bounded export. 91 Vitest tests, 3 real-browser
+engine tests, and 3 preview tests pass. Generated 500 MiB memory tests and 1/4/8
+segment benchmarks ran; raw results are in `docs/results/`. Full extension launch
+is blocked here; its manual acceptance gate remains open. Phase 2 commit:
+`feat: add persistent segmented download engine (phase 2)`. Phase 3 is not started.

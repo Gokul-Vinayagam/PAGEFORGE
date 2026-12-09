@@ -105,7 +105,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
             <Icon name="download" />
           </span>
           <strong>Downloads</strong>
-          <small>Phase 02 · Preview</small>
+          <small>Phase 02 · Available</small>
         </a>
         <div className="tool planned">
           <span>
@@ -133,7 +133,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
         <span>
           <span className="status-dot" /> {status}
         </span>
-        <span>v0.1.0</span>
+        <span>v0.2.0</span>
       </footer>
     </main>
   );

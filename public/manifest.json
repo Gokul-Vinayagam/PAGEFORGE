@@ -1,11 +1,14 @@
 {
   "manifest_version": 3,
   "name": "PageForge",
-  "version": "0.1.0",
-  "description": "A local browser toolkit in development. Phase 1: workspace, settings, and an on-demand page panel.",
+  "version": "0.2.0",
+  "description": "Local browser toolkit: resumable segmented downloads, on-device storage, and page tools.",
   "minimum_chrome_version": "120",
-  "permissions": ["storage", "activeTab", "scripting"],
-  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "activeTab", "scripting", "offscreen"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "action": {
     "default_title": "PageForge",
     "default_popup": "popup.html",
@@ -22,8 +25,13 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "options_ui": { "page": "options.html", "open_in_tab": true },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'none'"
-  }
+    "extension_pages": "script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' http: https:"
+  },
+  "optional_permissions": ["downloads"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
 }

@@ -1,225 +1,250 @@
 # PageForge
 
-**Your browser, your workspace.** A standalone Chrome/Edge Manifest V3 extension
-being built in ordered phases: downloads, blocking, a visual page editor, media,
-and productivity tools. No AI, API keys, accounts, telemetry, or application server.
+**Your browser, your workspace.** A standalone Chrome/Edge Manifest V3 extension,
+implemented in ordered phases. No AI, API keys, accounts, telemetry, remote code,
+or application server. The extension contacts only the direct download URLs you add.
 
-**Version 0.1.0 · Phase 1 implemented.** This release is a working foundation, not a
-working download manager or ad blocker. See [PLAN.md](PLAN.md) for the full roadmap
-and [docs/PHASE-1.md](docs/PHASE-1.md) for validation and exact manual checks.
+**Version 0.2.0 · Phase 2 implemented.** The download engine is available; browser
+interception, queues, blocking, editing, media sniffing, and power tools are later
+phases. Phase 1 acceptance passed on the user's Chrome and Edge machines. Phase 2
+manual acceptance remains open. See [PLAN.md](PLAN.md) and [docs/PHASE-2.md](docs/PHASE-2.md)
+for measured results, exact commands, and the acceptance checklist.
 
 ## What works today
 
-- React popup, options, and downloads manager shell, bundled locally with Vite.
-- On-demand Shadow DOM page panel with dismiss/Escape and duplicate-injection cleanup.
-- Event-driven service worker with validated messages and source checks.
-- Device-local settings: enable/pause page tools, system/light/dark theme, editable
-  never-touch domains. Changes propagate to open extension pages and dismiss panels.
-- Browser/store restrictions and a starter set of banking/payment exclusions.
-- Strict TypeScript, ESLint, Vitest unit tests, Playwright extension smoke tests,
-  and GitHub Actions CI. Original locally packaged PNG icons.
+- Manually add public HTTP(S) files in a React download manager; request access to
+  that host at the click. Choose 1–16 segments and optional SHA-256/expected digest.
+- HEAD plus a real Range probe; validated 206 responses, 200 single-stream fallback,
+  empty/nonempty 416 handling, unknown lengths, and conservative validator checks.
+- Parallel fetch, retries with exponential backoff and jitter, pause/resume/cancel,
+  global application-read speed limit, and a shared per-host connection cap.
+- Stream positional writes into OPFS with bounded buffers. Store durable segment
+  maps in IndexedDB. Recover interrupted jobs paused, validate their source on
+  Resume, and restart cleanly when saved ranges cannot be trusted.
+- Per-segment progress, speed, ETA, retry counts, errors, and computed hashes.
+  Save completed files to a chosen folder from the visible manager; optional
+  browser-save fallback is capped at 32 MiB. Remove local copies explicitly.
+- Phase 1 popup/settings, on-demand Shadow DOM panel, local light/dark/system theme,
+  and never-touch domains remain available.
+- Strict TypeScript, small typed modules, local fixtures, Vitest, Playwright,
+  memory regression tests, a reproducible benchmark, and CI configuration.
 
-Downloads, blocking, page editing, userscripts, sniffing, site helpers, and power
-tools are **planned**. They are not silently simulated. No IndexedDB, offscreen
-page, Web Worker, DNR rules, or download engine is shipped without a real use case;
-those arrive with their corresponding phase. The manager page is an honest empty shell.
+There is no download interception, context menu, batch URL input, scheduler, or
+job queue in this release. Adding multiple jobs shares the connection/rate limits;
+it does not implement the Phase 3 queue. No DRM or media manifest handling is shipped.
 
 ## Quick start
 
-Use **Node.js 24 LTS** and npm (minimum runtime 22.12). Dependencies are pinned in
-`package-lock.json`; installation and the first Playwright browser download require
-network access. The installed extension itself makes no network requests in Phase 1.
+Use Node.js 24 LTS (minimum 22.12) and npm. Installation and the initial Playwright
+browser download require network access; these are development dependencies.
 
 ```sh
 npm ci
 npm run check
+npm run fixtures:range
 ```
 
-Load the resulting `dist/` folder:
+1. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, and
+   **Load unpacked** → `dist/`. For a supplied extension ZIP, extract it first and
+   select the folder containing `manifest.json`.
+2. Open PageForge → Downloads. Paste
+   `http://127.0.0.1:4180/file?size=8388608&mode=slow&key=first`.
+3. Choose connections, optionally enable SHA-256, click **Add download**, and grant
+   the requested host. The local fixture server must still be running.
+4. When completed, choose **Save to folder**. Keep the manager open during the copy.
+   The output name has a random suffix; the staged copy remains until removed.
+5. Use the full [Phase 2 checklist](docs/PHASE-2.md#manual-acceptance-checklist)
+   before relying on large transfers. Never-touch exclusions can be edited in Settings.
 
-1. Chrome: open `chrome://extensions`. Edge: open `edge://extensions`.
-2. Enable **Developer mode**, choose **Load unpacked**, and select `dist/`.
-3. Pin PageForge, open an ordinary HTTP(S) website, and click the toolbar icon.
-4. Choose **Open page panel**, then close the popup. Dismiss the panel or press Escape.
-5. Open Settings from the gear, save a preference, and reload to confirm persistence.
+The source ZIP contains the local Git history through Phase 2. It contains no
+installed dependencies; `npm ci` reproduces the pinned dependency set.
 
-If using the supplied extension ZIP, extract it and select the extracted folder
-containing `manifest.json`; browsers do not load an unpacked extension from a ZIP.
-The source archive includes a local Git repository and the Phase 1 commit.
-
-### Development
+### Development and validation
 
 ```sh
-npm run dev           # localhost UI previews; /popup.html, /options.html, /downloads.html
-npm run build         # typecheck + production extension in dist/
-npm run lint
-npm test
-npm run test:watch
-npm run fixtures      # local manual-test page at http://127.0.0.1:4179
+npm run dev                  # UI preview: /popup.html, /options.html, /downloads.html
+npm run check                # lint + formatting + Vitest + strict types + build
+npm run fixtures             # Phase 1 page fixture on port 4179
+npm run fixtures:range       # Range server on port 4180
 npx playwright install chromium
-npm run test:e2e      # rebuild + real extension tests using bundled Chromium
-npm run test:preview  # UI-only Playwright smoke tests
-npm run package       # artifacts/pageforge-extension.zip
+npm run test:engine-browser   # real worker, IDB, OPFS, recovery, 500 MiB + SHA
+npm run test:memory           # separate Node RSS regression, generated 500 MiB
+npm run test:preview          # React preview smoke tests
+npm run test:e2e              # build + actual packaged-extension tests
+npm run benchmark            # 32 MiB × 3 trials × 1/4/8 segments × 3 scenarios
+npm run package              # artifacts/pageforge-extension.zip
 ```
 
-`npm run dev` previews React pages only. It displays a preview notice and disables
-extension-only actions; it does not emulate successful browser operations. Do not
-load the development server as an extension. After code changes, rebuild, reload
-PageForge from the extensions page, and refresh test tabs. CI installs Chromium
-with `npx playwright install --with-deps chromium` on Linux.
+The preview disables extension-only actions; it does not simulate successful
+operations. Rebuild and reload the unpacked extension after edits. Tests start
+their own loopback fixture servers. `PAGEFORGE_CHROMIUM_PATH` can select a compatible
+Chromium executable. Actual extension tests require a full extension-capable
+Chromium, not `chrome-headless-shell`. CI installs Chromium with dependencies and
+runs the same checks; no hosted CI run is claimed before the repository is pushed.
 
-## Architecture
+## Architecture and durability
 
 ```mermaid
 flowchart TD
-  UI["React popup / options / manager"] -->|"Validated requests"| SW["MV3 service worker"]
-  UI -->|"Read preferences"| Settings["chrome.storage.local"]
-  SW -->|"Write preferences"| Settings
-  SW -->|"User gesture + page policy"| Content["Isolated content script / Shadow DOM"]
-  Content -->|"Authorization request"| SW
-  SW -. "Phase 2: durable jobs" .-> DB["IndexedDB / OPFS"]
-  SW -. "Phase 2+: task coordination" .-> Offscreen["Offscreen document"]
-  Offscreen -. "Heavy processing" .-> Worker["Web Workers / bundled WASM"]
-  Offscreen -. "Persist segments" .-> DB
+  UI["Visible React manager"] -->|"Commands + host grant"| SW["MV3 service worker broker"]
+  SW -->|"Validated runtime messages"| Host["Offscreen document"]
+  Host -->|"Worker RPC"| Engine["Dedicated download worker"]
+  Engine -->|"Bounded Range streams"| URL["User-chosen file URL"]
+  Engine -->|"Positional writes + flush"| OPFS["OPFS staging files"]
+  Engine -->|"Committed segment maps"| DB["IndexedDB"]
+  Engine -->|"Snapshots"| Host
+  Host -->|"BroadcastChannel"| UI
+  UI -->|"Gesture + streamed copy"| Folder["Chosen output folder"]
 ```
 
-Solid edges are implemented. Dashed edges describe later phases. The worker
-registers listeners synchronously on every start. Settings are re-read for each
-privileged action; no durable state depends on globals, timers, or a permanently
-running service worker. The only in-memory promise coordinates initialization.
+The dedicated worker is necessary because `FileSystemSyncAccessHandle` is only
+available there. One handle per job supports positional writes from its segments
+without assembling the file in RAM. The offscreen document uses the concrete
+`WORKERS` reason to host that worker after the manager closes. It uses only the
+`chrome.runtime` extension API; the visible page owns permissions and pickers.
 
-| Path                   | Responsibility                                                       |
-| ---------------------- | -------------------------------------------------------------------- |
-| `public/manifest.json` | Minimal MV3 permissions, local-only CSP, extension entry points      |
-| `src/background/`      | Storage access control, validation, authorization, script injection  |
-| `src/content/`         | Idempotent page panel and listener cleanup, isolated execution world |
-| `src/shared/`          | Settings schema, message protocol, domain/restricted-page policy     |
-| `src/ui/`              | React popup, options form, manager shell, shared themes              |
-| `scripts/`             | Separate classic content-script build and distribution ZIP           |
-| `tests/unit/`          | Settings, policy, message trust boundary, manifest contract          |
-| `tests/e2e/`           | Packaged-extension lifecycle, real storage, DOM isolation tests      |
-| `tests/fixtures/`      | Loopback-only fixture page/server; development use only              |
-| `docs/`                | Phase delivery notes and manual test instructions                    |
+The service worker is a broker, not the transfer process. Progress snapshots use
+BroadcastChannel, not runtime heartbeats. No service-worker keepalive loop exists.
+Offscreen/worker lifetime is not guaranteed: jobs checkpoint after approximately
+1 MiB of writes or one second of progress, and on state transitions. The snapshot
+is taken before OPFS flush, then committed in an IndexedDB strict transaction.
+Uncommitted bytes may be downloaded again. A flush failure invalidates stored ranges.
 
-The content script is built separately as a self-contained IIFE. Chrome injects
-classic content scripts, so it must not depend on Vite-generated ESM imports.
-React pages and the module service worker can use local ESM chunks normally.
+On a new engine, interrupted jobs become **paused**, with no automatic network
+requests. Resume re-probes the URL and compares strong ETag or Last-Modified,
+length, range support, and staged size. Missing/changed validators, missing bytes,
+or single-stream fallback cause a clean restart. A Web Lock prevents two workers
+from owning the staging files simultaneously. SHA-256 uses bundled `@noble/hashes`
+in a second ordered disk pass; it does not load the complete file into memory.
+
+| Path                          | Responsibility                                                                |
+| ----------------------------- | ----------------------------------------------------------------------------- |
+| `src/background/`             | Sender checks, settings/site policy, host authorization, offscreen creation   |
+| `src/downloads/`              | Probe/planner, engine, flow control, checkpoints, streaming hash, export      |
+| `src/downloads/storage/`      | Validated IndexedDB records and OPFS adapter                                  |
+| `src/downloads/transport/`    | Typed commands and worker RPC                                                 |
+| `src/offscreen/`              | Worker host and progress channel                                              |
+| `src/ui/`                     | Popup, settings, download forms/progress/actions                              |
+| `src/content/`, `src/shared/` | Shadow DOM panel, settings and page policy                                    |
+| `tests/downloads/`            | Protocol, recovery, persistence, rate limits, export and trust-boundary tests |
+| `tests/browser-engine/`       | Production worker with real browser IDB/OPFS and heap sampling                |
+| `tests/e2e/`                  | Packaged extension, offscreen routing, manager lifecycle, restart tests       |
+| `tests/fixtures/`, `scripts/` | Generated local files, failure modes, benchmarks, build/package               |
+| `docs/results/`               | Raw measured Phase 2 benchmark and memory results                             |
 
 ## Permissions and privacy
 
-| Permission in Phase 1 | Why it is present                                                | Scope                                                |
-| --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
-| `storage`             | Save theme, enabled state, never-touch domains                   | `chrome.storage.local`, not sync; no page data       |
-| `activeTab`           | Inspect the invoked tab and temporarily authorize the page panel | User gesture; no persistent host grants              |
-| `scripting`           | Inject the packaged content script                               | Isolated world, main frame only, after policy checks |
+| Permission                  | Required or optional                | Why and when                                                                             |
+| --------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------- |
+| `storage`                   | Required; existing                  | Local settings; trusted extension contexts only, no sync                                 |
+| `activeTab`                 | Required; existing                  | Temporary page-panel access after toolbar gesture                                        |
+| `scripting`                 | Required; existing                  | Inject the packaged isolated content script after policy checks                          |
+| `offscreen`                 | **New, required**                   | Host the dedicated OPFS download worker while manager is closed; `WORKERS` reason        |
+| `downloads`                 | **New, optional**                   | Requested only by **Browser save**, for a completed staged file ≤32 MiB; no interception |
+| `http://*/*`, `https://*/*` | **New, optional host declarations** | Add/Resume requests just the chosen URL's scheme and hostname, to fetch its direct file  |
 
-There are **no host permissions**, optional host declarations, automatic content
-scripts, externally connectable endpoints, or web-accessible resources in this
-build. The browser may expose the invoked tab's URL through `activeTab`; it is used
-only to check page eligibility, displayed as a hostname, and not stored or logged.
+Chrome host grants cover all paths and ports for that scheme/hostname; they cannot
+be restricted to one file or port. No host access is granted on install. These
+persistent download grants do not trigger page injection. The broker rechecks
+permissions and never-touch policy for Add/Resume. Removing a permission or
+changing never-touch settings asks the active engine to pause; this is not a
+promise to recall bytes already in flight. Remove grants in the browser's extension
+settings. `Enable page tools` controls page injection, not download jobs.
 
-`chrome.storage.local` is restricted to trusted extension contexts. Content scripts
-receive only yes/no authorization via messages; they cannot request privileged
-settings changes. Malformed persisted settings fail closed. The worker checks both
-sender identity and the exact allowed extension page URL for privileged messages.
+PageForge requests no `cookies`, `webRequest`, `tabs`, `unlimitedStorage`, or native
+messaging permission. IndexedDB, OPFS, Web Workers, and the user-gesture directory
+picker need no extra manifest permission. The CSP permits HTTP(S) connections for
+chosen downloads while keeping scripts/workers local and forbidding `eval`.
 
-The never-touch list matches exact domains and subdomains, not arbitrary substrings.
-It excludes representative payment/banking domains by default. **It is not a complete
-financial-domain database**: add your own sites before use. Internal browser pages,
-local files, and Chrome/Edge store domains are always excluded. Phase 1 injects
-nothing automatically, and it reads no form values, passwords, cookies, or page text.
+Fetch uses `credentials: omit`, no referrer, no cache, and rejects redirects. Login
+cookies, form values, passwords, arbitrary auth headers, and original page requests
+are neither read nor replayed. Paste a final public file URL. Credential-bearing
+`user:password@host` URLs are rejected. URLs (including their query strings), file
+metadata, hashes, segment maps, and bytes are stored locally, not encrypted by
+PageForge. Avoid pasting secrets in URLs; removing a record removes its staged copy
+and metadata, but not an exported file. Browser profile security still matters.
 
-No analytics, external fonts, CDN libraries, remote configuration, `eval`, or AI SDKs
-are shipped. Extension-page CSP blocks external connections in Phase 1. Future
-network functionality must be added deliberately: user-chosen download/list URLs,
-with per-origin permissions requested only when needed. Later modules will document
-each additional API permission in the phase that introduces it. This repository is
-not a claim that every listed API can be optional under Chrome's manifest rules.
+The never-touch list matches exact domains/subdomains and excludes representative
+banking/payment domains by default; it is not a complete financial-domain database.
+Browser-internal pages, file URLs, and Chrome/Edge store domains are excluded.
+No telemetry, analytics, external fonts, CDN code, accounts, remote configuration,
+or externally connectable endpoint exists. No content scripts run automatically.
 
-## Tests and their scope
+## Measured tests and performance
 
-Delivery results: lint/formatting, strict types, build, all 48 unit tests, and all
-3 UI preview browser tests passed. The 4 packaged-extension tests are supplied but
-could not execute here: this sandbox denies Chromium's required profile socket.
-They are an outstanding acceptance gate, not a claimed pass. See the delivery notes.
+Phase 2 delivery has **91 passing Vitest tests**, **3 browser engine tests**, and
+**3 preview tests**. Lint, formatting, strict types, and production build pass.
+The 500 MiB browser test uses actual production worker code and real IDB/OPFS.
+The full extension suite is provided but could not launch here because Chromium's
+profile socket is denied by the execution sandbox. Phase 1 passed on the user's
+machine; this does not imply Phase 2 extension acceptance has passed.
 
-`npm run check` runs lint, unit tests, TypeScript, and production builds. Playwright
-loads the compiled extension into a persistent Chromium profile and checks real
-worker messaging, local storage across a full browser restart, UI errors, absence
-of extension-page HTTP requests, Shadow DOM style isolation, dismissal, and exclusions.
+The [delivery notes](docs/PHASE-2.md) separate measured worker heap from Node RSS
+and unavailable total-browser RSS. They include 1/4/8 segment benchmark medians and
+raw data. These are local fixture measurements, not an Internet speed claim.
+The shared-bandwidth scenario shows essentially no benefit from more segments;
+eight segments were also slower than four in this run's fast-loopback median.
 
-Automation cannot grant `activeTab` by clicking browser chrome. Tests copy `dist/`
-into a disposable directory and add **only** `http://127.0.0.1/*` to that test copy's
-host permissions. The production manifest remains unchanged and is checked by unit
-tests. Injection from the real toolbar, actual permission UX, Chrome, and Edge
-remain manual acceptance checks. Chromium e2e is not a substitute for them. UI preview tests are separate and do not
-validate extension APIs.
+The packaged tests use a disposable copy with a loopback host grant, avoiding an
+automated permission-dialog bypass in the production manifest. Actual Chrome/Edge
+permission prompts, directory selection, and forced browser termination remain
+manual checks. Test servers are development-only and are not packaged.
 
-No third-party pages or private browser profiles are used by tests. The fixture
-server listens only on loopback; it is not a product dependency. GitHub Actions
-runs the same checks and uploads the built extension plus failure reports. The
-workflow is provided; a hosted CI run requires pushing this repository to GitHub.
-If a compatible Chromium is already installed, set `PAGEFORGE_CHROMIUM_PATH` to its
-absolute executable path to use it instead of the Playwright browser download.
+## Limitations
 
-## Limitations and design decisions
+- **DRM streams cannot be downloaded.** Widevine/EME, encrypted media, HLS/DASH,
+  site extraction, and ffmpeg are outside this phase. No YouTube extractor ships.
+- **True IDM-level capability/speed requires the optional native helper**, planned
+  only after the other phases work. Even native transfers depend on the server,
+  network, and disk. More segments are not guaranteed to help.
+- **Servers control correctness.** Ranges require a usable validator. Last-Modified
+  can be coarse, and a server that lies about validators cannot be fully detected
+  without a trusted expected hash. Unsupported/encoded responses use one stream;
+  interrupted single streams restart. Persistent 416 or malformed ranges fail clearly.
+- **Public direct files only.** Redirects and authenticated/referrer-bound files
+  fail; use the site's normal browser download. Phase 3 may add best-effort session
+  integration without bypassing browser restrictions or persisting credentials.
+- **Limits are application-level.** The global rate controls consumed bytes;
+  browser/TCP buffering can burst. At most 16 network requests run globally,
+  with a configurable 1–16 per hostname. Lowering the cap affects new requests;
+  existing connections drain. There is no transfer schedule or queued-job policy yet.
+- **Storage is finite.** OPFS is quota-managed and may be evicted. Export requires
+  space for both staged and final copies. Quota errors retain recoverable progress
+  where possible; no unlimited-storage permission is requested. No whole-file RAM
+  buffer is created, but browser/OS caches and disk usage are not zero.
+- **Saving requires a visible gesture.** Folder selection cannot run offscreen.
+  Output names receive a random suffix and existing names are checked; external
+  programs writing the same name concurrently cannot be locked out by this API.
+  Small-file fallback is capped at 32 MiB and may use browser-managed buffering.
+  Keep the manager open during either export. Staging is not automatically removed.
+- **Recovery is explicit.** An offscreen document is not immortal; browser closure,
+  update, extension reload, or worker loss can interrupt a transfer. Reopen the
+  manager and Resume. A browser crash/power loss may lose the last checkpoint.
+- **Site modules break when sites change.** Future cosmetic/skip/mute helpers are
+  best effort and will not alter DRM streams. DNR is not unlimited/full ABP syntax.
+- Future userscripts must use `chrome.userScripts` USER_SCRIPT world with explicit
+  trust. World isolation does not prevent imported code from reading DOM or making
+  its own network requests; settle that policy before Phase 6. No JS editor ships now.
+- Store approval is not guaranteed for the requested breadth. Review single-purpose
+  and user-code policies before distribution; propose a narrower core/companion
+  split if necessary. No policy or security bypass is implemented.
+- Chrome 120+ is the manifest API baseline. Edge, older versions, managed policies,
+  and platform-specific dialogs need manual validation. Shadow DOM is style
+  isolation, not a security boundary against a hostile page.
+- Users are responsible for following site terms and copyright law. Cosmetic tools
+  must not bypass authentication, paywalls, or access controls.
 
-- **DRM streams cannot be downloaded.** Widevine/EME and encrypted streams are out
-  of scope. No core YouTube extraction; no advanced extractor is included.
-- **True IDM-level capability/speed requires the optional native helper.** Even
-  then, speed depends on the network, storage and server. Multiple Range requests
-  are not guaranteed to outperform a single connection. Phase 11 is not started.
-- **Service workers sleep.** Later transfers must checkpoint to IndexedDB/OPFS and
-  validate ETag/Last-Modified before resuming. Neither worker lifetime nor an offscreen
-  document guarantees uninterrupted execution or an awake browser for scheduled jobs.
-- **Protected requests are best effort.** Browser-managed credentials may work for
-  same-session requests where allowed, but forbidden headers, cookie policies, URL
-  expiry, CSRF tokens, referrer restrictions, and non-replayable requests prevent a
-  universal copy of page authentication. Proposed fallback: the browser's original
-  download, without persisting cookies/tokens or bypassing server restrictions.
-- **A folder picker requires a gesture in a visible page.** Offscreen documents cannot
-  provide an interactive picker; they expose only the runtime extension API. The
-  planned approach uses a visible manager page for permission and OPFS for staging.
-- **OPFS is subject to quotas and eviction.** Saving and large-file remuxing need
-  explicit limits; ffmpeg.wasm may buffer significant data despite OPFS staging.
-- **DNR is not full ABP syntax or unlimited blocking.** Rule limits and unsupported
-  expressions will be surfaced. Accurate counts must use production-supported APIs,
-  not assume unpacked-only DNR debugging events are available to store users.
-- **Site modules break when sites change.** Cosmetic filtering/skip/mute helpers are
-  best effort and need health checks. They will not alter DRM or guarantee removal
-  of video advertisements, popups, consent dialogs, or anti-adblock walls.
-- **Userscripts require explicit trust.** The future manager will use only the
-  `chrome.userScripts` USER_SCRIPT world, check API availability, and explain the
-  browser's user-script toggle. An isolated world is not a sandbox that prevents
-  a user-imported script from reading the DOM or making its own network requests.
-  Before Phase 6, resolve whether the project's no-network rule also forbids that
-  user code. No userscript execution is implemented now.
-- **Store approval is not guaranteed.** The requested breadth may need a narrower
-  core/companion split under single-purpose policy. Review before implementing or
-  distributing a conflicting feature; do not work around policy silently.
-- Shadow DOM prevents normal page CSS from leaking into the panel; it is not a
-  security boundary. A hostile page can remove or obscure it. This is a diagnostic
-  panel, not the full visual editor. No automatic SPA edits exist until Phase 5.
-- Chrome 120+ is the manifest API baseline. The bundled Chromium version used for
-  validation is recorded in the delivery notes. Edge and oldest-version testing
-  are manual; API/permission availability can differ under managed-browser policies.
-- Users are responsible for following site terms and copyright law. Cosmetic
-  overlay tools must not bypass authentication, paywalls, or access controls.
+## Official implementation references
 
-## Official references
-
-- [activeTab and temporary page access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab)
-- [scripting and execution worlds](https://developer.chrome.com/docs/extensions/reference/api/scripting)
-- [Storage and access levels](https://developer.chrome.com/docs/extensions/reference/api/storage)
+- [Offscreen document APIs and WORKERS reason](https://developer.chrome.com/docs/extensions/reference/api/offscreen)
+- [Extension cross-origin network requests](https://developer.chrome.com/docs/extensions/develop/concepts/network-requests)
+- [Optional permissions](https://developer.chrome.com/docs/extensions/reference/api/permissions)
+- [OPFS synchronous access handles](https://developer.mozilla.org/en-US/docs/Web/API/FileSystemSyncAccessHandle)
+- [File System Access and user gestures](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access)
+- [Browser downloads API](https://developer.chrome.com/docs/extensions/reference/api/downloads)
+- [Bundled streaming hash implementation](https://github.com/paulmillr/noble-hashes)
 - [Service-worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
-- [Offscreen document restrictions](https://developer.chrome.com/docs/extensions/reference/api/offscreen)
-- [userScripts and the Allow User Scripts toggle](https://developer.chrome.com/docs/extensions/reference/api/userScripts)
-- [DNR capabilities and quotas](https://developer.chrome.com/docs/extensions/reference/api/declarativeNetRequest)
 - [Chrome Web Store single-purpose policy](https://developer.chrome.com/docs/webstore/program-policies/quality-guidelines-faq)
 - [Playwright extension testing](https://playwright.dev/docs/chrome-extensions)
 
-## Next phase
-
-After the outstanding extension acceptance checks, Phase 2 implements the download engine against a local Range-capable server, with
-pause/resume and persistence tests before integration with browser downloads.
-Phases are completed and committed in order; see the acceptance gates in `PLAN.md`.
+Phase 3 is not started. Complete the Phase 2 manual gate before authorizing it.

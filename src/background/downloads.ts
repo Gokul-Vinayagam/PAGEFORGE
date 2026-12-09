@@ -1,0 +1,70 @@
+import { isRecord, readSettings } from '../shared/settings';
+import { pageRestriction } from '../shared/site-policy';
+import { hostPattern } from '../downloads/input';
+import { parseCommand } from '../downloads/transport/protocol';
+import type { EngineCommand, EngineReply } from '../downloads/transport/protocol';
+import { IndexedDbStore } from '../downloads/storage/indexed-db';
+
+let creating: Promise<void> | undefined;
+async function ensureOffscreen(): Promise<void> {
+  creating ??= (async () => {
+    const contexts = await chrome.runtime.getContexts({
+      contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+      documentUrls: [chrome.runtime.getURL('offscreen.html')],
+    });
+    if (!contexts.length)
+      await chrome.offscreen.createDocument({
+        url: 'offscreen.html',
+        reasons: [chrome.offscreen.Reason.WORKERS],
+        justification:
+          'Host the dedicated download worker that streams positional writes to OPFS while the manager is closed. Sync OPFS access is worker-only; checkpoints survive host termination.',
+      });
+  })().finally(() => {
+    creating = undefined;
+  });
+  await creating;
+}
+async function authorizeUrl(url: string): Promise<void> {
+  const settings = await readSettings();
+  const reason = pageRestriction(url, settings.neverTouch);
+  if (reason) throw new Error(reason);
+  if (!(await chrome.permissions.contains({ origins: [hostPattern(url)] })))
+    throw new Error(
+      'Host access is missing. Click Resume or Add download in the manager and approve this host.',
+    );
+}
+export async function routeDownload(
+  raw: unknown,
+  sender: chrome.runtime.MessageSender,
+): Promise<EngineReply> {
+  if (sender.id !== chrome.runtime.id || sender.url !== chrome.runtime.getURL('downloads.html'))
+    throw new Error('Download actions are available only from the visible manager.');
+  if (!isRecord(raw)) throw new Error('Invalid message.');
+  const command = parseCommand(raw.command);
+  if (command.type === 'add') await authorizeUrl(command.input.url);
+  if (command.type === 'resume') {
+    const store = new IndexedDbStore();
+    try {
+      const job = (await store.list()).find((job) => job.id === command.id);
+      if (!job) throw new Error('Download not found.');
+      await authorizeUrl(job.url);
+    } finally {
+      await store.close();
+    }
+  }
+  await ensureOffscreen();
+  return chrome.runtime.sendMessage({
+    target: 'offscreen-downloads',
+    command,
+  }) as Promise<EngineReply>;
+}
+export async function pauseEngineIfPresent(): Promise<void> {
+  const contexts = await chrome.runtime.getContexts({
+    contextTypes: [chrome.runtime.ContextType.OFFSCREEN_DOCUMENT],
+    documentUrls: [chrome.runtime.getURL('offscreen.html')],
+  });
+  if (contexts.length) {
+    const command: EngineCommand = { type: 'pause-all' };
+    await chrome.runtime.sendMessage({ target: 'offscreen-downloads', command });
+  }
+}

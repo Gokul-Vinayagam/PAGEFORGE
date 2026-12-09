@@ -1,9 +1,9 @@
 {
   "name": "pageforge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Local-first Manifest V3 browser toolkit — Phase 1 skeleton",
+  "description": "Local-first Manifest V3 toolkit with a resumable streaming download engine",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -19,9 +19,14 @@
     "fixtures": "node tests/fixtures/server.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "format": "prettier --write .",
-    "test:preview": "playwright test --config playwright.preview.config.ts"
+    "test:preview": "playwright test --config playwright.preview.config.ts",
+    "fixtures:range": "node --import tsx tests/fixtures/range-server.ts",
+    "benchmark": "node --import tsx scripts/benchmark.ts",
+    "test:memory": "node --expose-gc --import tsx scripts/memory-test.ts",
+    "test:engine-browser": "playwright test --config playwright.engine.config.ts"
   },
   "dependencies": {
+    "@noble/hashes": "2.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -33,9 +38,11 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "eslint": "10.16.0",
+    "fake-indexeddb": "6.2.9",
     "fflate": "0.8.4",
     "globals": "17.15.0",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
     "vite": "8.4.2",

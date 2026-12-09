@@ -12,6 +12,7 @@ export default defineConfig({
         popup: resolve('popup.html'),
         options: resolve('options.html'),
         downloads: resolve('downloads.html'),
+        offscreen: resolve('offscreen.html'),
         background: resolve('src/background/index.ts'),
       },
       output: {

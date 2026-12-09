@@ -136,3 +136,85 @@ test('saving exclusions dismisses panels and prevents re-injection', async () =>
   await expect(options.getByLabel('Never-touch domains')).toHaveValue('127.0.0.1');
   await expect(page.locator('pageforge-panel')).toHaveCount(0);
 });
+
+test('manager routes a download through the offscreen worker and stages correct bytes', async () => {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=1048576&key=extension');
+  await page.getByLabel('Compute SHA-256').check();
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  const job = page.getByRole('article', { name: 'Download file', exact: true });
+  await expect(job).toHaveAttribute('data-status', 'completed', { timeout: 20000 });
+  await expect(job.getByText('SHA-256', { exact: false })).toBeVisible();
+  await expect(job.getByRole('button', { name: 'Save to folder' })).toBeEnabled();
+  await job.getByRole('button', { name: 'Remove local copy' }).click();
+  await expect(job).toHaveCount(0);
+});
+
+test('engine keeps progressing after the manager closes', async () => {
+  let page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=8388608&mode=slow&key=closed-manager');
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveAttribute('data-status', 'downloading');
+  await page.close();
+  // No manager or runtime polling during this interval; only the offscreen host remains.
+  await new Promise((resolve) => setTimeout(resolve, 1500));
+  page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await expect(page.getByRole('article')).toHaveAttribute('data-status', 'completed', {
+    timeout: 20000,
+  });
+});
+
+test('interrupted download checkpoints recover after a complete browser restart', async () => {
+  test.setTimeout(60000);
+  let page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await page.getByLabel('Global limit').fill('512');
+  await page.getByRole('button', { name: 'Apply limits' }).click();
+  await expect(page.getByRole('status')).toHaveText('Global download limits saved.');
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=16777216&key=browser-restart');
+  await page.getByLabel('Compute SHA-256').check();
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  const persistedBytes = () =>
+    page.evaluate(async () => {
+      const request = indexedDB.open('pageforge-downloads-v1');
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        const read = db.transaction('jobs').objectStore('jobs').getAll();
+        const records = await new Promise<{ segments: { received: number }[] }[]>(
+          (resolve, reject) => {
+            read.onsuccess = () => resolve(read.result as { segments: { received: number }[] }[]);
+            read.onerror = () => reject(read.error);
+          },
+        );
+        return records[0]?.segments.reduce((total, segment) => total + segment.received, 0) ?? 0;
+      } finally {
+        db.close();
+      }
+    });
+  await expect.poll(persistedBytes, { timeout: 15000 }).toBeGreaterThan(1048576);
+  await context.close();
+  await launch();
+  page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await expect(page.getByRole('article')).toHaveAttribute('data-status', 'paused');
+  expect(await persistedBytes()).toBeGreaterThan(0);
+  await page.getByLabel('Global limit').fill('0');
+  await page.getByRole('button', { name: 'Apply limits' }).click();
+  await page.getByRole('button', { name: 'Resume', exact: true }).click();
+  await expect(page.getByRole('article')).toHaveAttribute('data-status', 'completed', {
+    timeout: 20000,
+  });
+  await expect(page.getByRole('article').locator('.checksum code')).toHaveText(/^[0-9a-f]{64}$/u);
+});

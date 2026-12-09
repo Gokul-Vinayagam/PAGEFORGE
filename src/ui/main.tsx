@@ -35,7 +35,7 @@ function App(): ReactNode {
       {page === 'options' ? (
         <Options settings={settings} />
       ) : page === 'downloads' ? (
-        <Downloads />
+        <Downloads settings={settings} />
       ) : (
         <Popup settings={settings} />
       )}

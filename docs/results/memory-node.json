@@ -1,0 +1,13 @@
+{
+  "sizeBytes": 524288000,
+  "seconds": 5.734,
+  "baselineRss": 64708608,
+  "peakRss": 132112384,
+  "rssGrowth": 67403776,
+  "peakExternal": 30995927,
+  "maxNetworkChunk": 65536,
+  "status": "completed",
+  "sha256": "2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5",
+  "limitRssGrowth": 201326592,
+  "note": "Fresh Node process; includes local fixture server, disk adapter, and incremental SHA-256. RSS sampled every 10ms. Browser engine memory is measured separately."
+}

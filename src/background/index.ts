@@ -1,3 +1,5 @@
+import { routeDownload, pauseEngineIfPresent } from './downloads';
+import { isRecord, SETTINGS_KEY } from '../shared/settings';
 import { handleRequest, initializeStorage } from './handler';
 import { errorMessage } from '../shared/protocol';
 import type { Reply } from '../shared/protocol';
@@ -20,6 +22,8 @@ chrome.runtime.onStartup.addListener(() => {
 });
 chrome.runtime.onMessage.addListener(
   (raw: unknown, sender, sendResponse: (reply: Reply) => void) => {
+    if (isRecord(raw) && ['downloads', 'offscreen-downloads'].includes(String(raw.target)))
+      return false;
     void ready()
       .then(() => handleRequest(raw, sender))
       .then(
@@ -29,3 +33,23 @@ chrome.runtime.onMessage.addListener(
     return true; // Keep the message channel open, without relying on a permanent worker.
   },
 );
+
+chrome.runtime.onMessage.addListener((raw: unknown, sender, respond) => {
+  if (!isRecord(raw) || raw.target !== 'downloads') return false;
+  void ready()
+    .then(() => routeDownload(raw, sender))
+    .then(respond, (error: unknown) => respond({ ok: false, error: errorMessage(error) }));
+  return true;
+});
+chrome.permissions.onRemoved.addListener(() => {
+  void pauseEngineIfPresent().catch(() => undefined);
+});
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes[SETTINGS_KEY]) return;
+  const change = changes[SETTINGS_KEY];
+  if (
+    JSON.stringify(isRecord(change.oldValue) ? change.oldValue.neverTouch : null) !==
+    JSON.stringify(isRecord(change.newValue) ? change.newValue.neverTouch : null)
+  )
+    void pauseEngineIfPresent().catch(() => undefined);
+});
