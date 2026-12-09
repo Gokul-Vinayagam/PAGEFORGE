@@ -1,3 +1,5 @@
+import { DownloadOutput } from './download-output';
+import { category } from '../integration/category';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { hostPattern } from '../downloads/input';
@@ -10,8 +12,10 @@ import { bytes, eta } from './download-format';
 export function DownloadRow({
   job,
   run,
+  queued,
 }: {
   job: JobView;
+  queued: boolean;
   run: (action: () => Promise<string>) => Promise<void>;
 }): ReactNode {
   const [busy, setBusy] = useState(false);
@@ -42,9 +46,14 @@ export function DownloadRow({
       <div className="download-title">
         <div>
           <h2>{job.filename}</h2>
-          <small>{new URL(job.url).host}</small>
+          <small>
+            {new URL(job.url).host} · {category(job.filename)}
+            {job.sessionOnly ? ' · session-only URL' : ''}
+          </small>
         </div>
-        <span className={`pill ${job.status === 'failed' ? 'failed' : ''}`}>{job.status}</span>
+        <span className={`pill ${job.status === 'failed' ? 'failed' : ''}`}>
+          {queued && !active ? 'queued' : job.status}
+        </span>
       </div>
       <div className="download-stats">
         <span>
@@ -82,8 +91,12 @@ export function DownloadRow({
           SHA-256 <code>{job.sha256}</code>
         </p>
       )}
+      {job.urlMissing && (
+        <p className="help">Private URL was not saved. Remove and add this URL again to resume.</p>
+      )}
+      {job.status === 'completed' && <DownloadOutput id={job.id} refresh={busy} run={run} />}
       <div className="download-actions">
-        {active && (
+        {(active || queued) && (
           <button
             className="secondary"
             disabled={busy}
@@ -94,10 +107,10 @@ export function DownloadRow({
             Pause
           </button>
         )}
-        {['paused', 'failed'].includes(job.status) && (
+        {!queued && ['paused', 'failed'].includes(job.status) && (
           <button
             className="secondary"
-            disabled={busy}
+            disabled={busy || job.urlMissing}
             onClick={() => {
               void act(() => command('resume'));
             }}
@@ -147,6 +160,27 @@ export function DownloadRow({
             }}
           >
             Remove local copy
+          </button>
+        )}
+        {job.status === 'failed' && !job.urlMissing && (
+          <button
+            className="secondary"
+            disabled={busy}
+            onClick={() => {
+              void act(async () => {
+                if (!(await chrome.permissions.request({ permissions: ['downloads'] })))
+                  throw new Error('Browser-download permission declined.');
+                await chrome.downloads.download({
+                  url: job.url,
+                  filename: job.filename,
+                  saveAs: true,
+                  conflictAction: 'uniquify',
+                });
+                return 'Browser download requested with browser-managed credentials. POST bodies and custom auth headers cannot be reconstructed.';
+              });
+            }}
+          >
+            Try browser download
           </button>
         )}
         {busy && <span role="status">Working… Keep this tab open during a save.</span>}

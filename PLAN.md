@@ -2,7 +2,8 @@
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,
 remote configuration, or application server. Complete phases in order and commit
-at each boundary. Phase 11 is optional. Phase 2 is authorized in this delivery. Do not begin Phase 3.
+at each boundary. Phase 11 is optional. Phase 3 is authorized. Phase 4 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
+Its Chrome/Edge manual acceptance gate remains open.
 
 ## Phase 1 — Skeleton
 
@@ -24,17 +25,26 @@ at each boundary. Phase 11 is optional. Phase 2 is authorized in this delivery. 
 - [x] Local Range-capable server tests (200 fallback, 206, 416, changed validators, failures).
 - [x] Document run/manual checks (large file, pause/resume, restart), validate, commit.
 
-- [ ] Phase 2 acceptance: Chrome + Edge manual checklist and full packaged-extension
-      Playwright run. Browser worker/OPFS tests pass here; full Chromium launch is
-      blocked by the sandbox profile-socket restriction. See `docs/PHASE-2.md`.
+- [x] Phase 2 acceptance completed by the user on Chrome and Edge, including the
+      manual checklist, `npm run check`, `test:engine-browser`, `test:memory`, and
+      `test:e2e` (reported 2026-12-09). No failures reported. The earlier environment
+      limitation in `docs/PHASE-2.md` remains part of that delivery record.
 
 ## Phase 3 — Download integration
 
-- [ ] Opt-in downloads interception, type filters, filename handling, context menu.
-- [ ] Link collection and selection, URL list/pattern expansion, categories/search/open actions.
-- [ ] Persistent queue, concurrency, schedule start/stop, failed-download retry.
-- [ ] Explicit per-origin grants; best-effort same-session credentials; native-download fallback.
-- [ ] Validate, document manual queue/interception checks, commit.
+- [x] Record Phase 2 acceptance; review API constraints and continue with the documented conservative handoff.
+- [x] Opt-in interception OFF by default; type/size/domain/never-touch filters; final URL and suggested filename.
+- [x] Keep originals running through complete candidate validation; fallback for uncertain/auth/one-time requests.
+- [x] Context menu for links/images/media; optional host grant in the visible manager when needed.
+- [x] Persistent queue, 1–8 concurrent jobs, pause/resume all, retry/backoff, opt-in durable auto-resume.
+- [x] Optional alarms start/stop scheduler; browser-running and delayed-alarm limits documented.
+- [x] User-invoked activeTab link scan, bounded regex worker, selectable links and existing size hints.
+- [x] URL list/pattern preview and 200-URL cap; categories/search/output actions/host-grant management.
+- [x] Browser-managed session cookies, private URL redaction, no captured auth headers/cookies/bodies.
+- [x] Layer tests, local fixtures, README and `docs/PHASE-3.md`; commit completed phase.
+- [ ] Phase 3 acceptance: Chrome + Edge manual checklist and packaged-extension E2E.
+      The full Chromium launch is blocked here by the profile-socket restriction;
+      passing worker/OPFS/queue tests do not replace browser API acceptance.
 
 ## Phase 4 — Blocker
 
@@ -129,5 +139,11 @@ Phase 2 implemented: durable segmented engine, streaming OPFS, worker/offscreen 
 manual manager, recovery, SHA-256, and bounded export. 91 Vitest tests, 3 real-browser
 engine tests, and 3 preview tests pass. Generated 500 MiB memory tests and 1/4/8
 segment benchmarks ran; raw results are in `docs/results/`. Full extension launch
-is blocked here; its manual acceptance gate remains open. Phase 2 commit:
-`feat: add persistent segmented download engine (phase 2)`. Phase 3 is not started.
+was blocked in that delivery environment. Phase 2 committed as `5ca44a4`:
+`feat: add persistent segmented download engine (phase 2)`. The user subsequently
+completed the Phase 2 Chrome/Edge manual gate and all requested automated commands.
+Phase 3 implemented after the user instructed continuation with conservative handoff.
+Interception, queue/scheduler, link/batch workflows and session-credential safeguards
+are documented in `docs/PHASE-3.md`, including checks run versus blocked. Commit:
+`feat: integrate downloads with durable queue and browser workflows (phase 3)`.
+Phase 3 manual acceptance remains open. Phase 4 is not started.

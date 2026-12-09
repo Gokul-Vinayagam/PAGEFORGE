@@ -39,10 +39,24 @@ export class IndexedDbStore implements JobStore {
     return records.map(validateStoredJob);
   }
   async put(job: DownloadJob): Promise<void> {
-    await this.transaction('jobs', 'readwrite', (store) => store.put(job));
+    await this.transaction('jobs', 'readwrite', (store) =>
+      store.put(
+        job.sessionOnly
+          ? {
+              ...job,
+              url: new URL(job.url).origin + '/',
+              urlMissing: true,
+              source: job.source
+                ? { ...job.source, etag: null, lastModified: null, validator: null, ranges: false }
+                : null,
+            }
+          : job,
+      ),
+    );
   }
   async delete(id: string): Promise<void> {
     await this.transaction('jobs', 'readwrite', (store) => store.delete(id));
+    await this.transaction('settings', 'readwrite', (store) => store.delete('output:' + id));
   }
   async getLimits(): Promise<EngineLimits> {
     const value: unknown = await this.transaction('settings', 'readonly', (store) =>
@@ -52,6 +66,14 @@ export class IndexedDbStore implements JobStore {
   }
   async setLimits(limits: EngineLimits): Promise<void> {
     await this.transaction('settings', 'readwrite', (store) => store.put(limits, 'limits'));
+  }
+  async getRecord<T>(key: string): Promise<T | undefined> {
+    return this.transaction('settings', 'readonly', (store) => store.get(key)) as Promise<
+      T | undefined
+    >;
+  }
+  async setRecord(key: string, value: unknown): Promise<void> {
+    await this.transaction('settings', 'readwrite', (store) => store.put(value, key));
   }
   async close(): Promise<void> {
     (await this.database).close();

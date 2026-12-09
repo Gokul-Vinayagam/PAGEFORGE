@@ -20,7 +20,16 @@ export interface Segment {
 }
 export type JobStatus =
   'probing' | 'downloading' | 'verifying' | 'paused' | 'completed' | 'failed' | 'cancelled';
-export interface DownloadJob {
+export interface RequestOptions {
+  filename?: string;
+  sessionOnly?: boolean;
+  useCookies?: boolean;
+  expectedSize?: number;
+  expectedMime?: string;
+  urlMissing?: boolean;
+  retryable?: boolean;
+}
+export interface DownloadJob extends RequestOptions {
   id: string;
   url: string;
   filename: string;
@@ -35,7 +44,7 @@ export interface DownloadJob {
   createdAt: number;
   updatedAt: number;
 }
-export interface AddDownload {
+export interface AddDownload extends RequestOptions {
   url: string;
   connections: number;
   checksum: boolean;

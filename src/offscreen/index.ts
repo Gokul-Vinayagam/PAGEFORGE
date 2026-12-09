@@ -5,6 +5,23 @@ import { isRecord } from '../shared/settings';
 import { explain } from '../downloads/errors';
 
 const channel = new BroadcastChannel(DOWNLOAD_CHANNEL);
+const statuses = new Map<string, string>();
+function progress(snapshot: import('../downloads/types').EngineSnapshot): void {
+  channel.postMessage(snapshot);
+  for (const id of statuses.keys())
+    if (!snapshot.jobs.some((job) => job.id === id)) statuses.delete(id);
+  let terminal = false;
+  for (const job of snapshot.jobs) {
+    if (
+      statuses.get(job.id) !== job.status &&
+      ['completed', 'failed', 'cancelled', 'paused'].includes(job.status)
+    )
+      terminal = true;
+    statuses.set(job.id, job.status);
+  }
+  if (terminal)
+    void chrome.runtime.sendMessage({ target: 'integration-event' }).catch(() => undefined);
+}
 let client: EngineWorkerClient | undefined;
 chrome.runtime.onMessage.addListener(
   (message: unknown, sender, respond: (reply: EngineReply) => void) => {
@@ -21,8 +38,7 @@ chrome.runtime.onMessage.addListener(
     void Promise.resolve()
       .then(async () => {
         const command = parseCommand(message.command);
-        if (!client || client.closed)
-          client = new EngineWorkerClient((snapshot) => channel.postMessage(snapshot));
+        if (!client || client.closed) client = new EngineWorkerClient(progress);
         return client.call(command);
       })
       .then(

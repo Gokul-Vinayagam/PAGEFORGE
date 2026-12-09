@@ -1,3 +1,5 @@
+import './integration';
+import { queue, initializeQueue } from './queue';
 import { routeDownload, pauseEngineIfPresent } from './downloads';
 import { isRecord, SETTINGS_KEY } from '../shared/settings';
 import { handleRequest, initializeStorage } from './handler';
@@ -22,7 +24,12 @@ chrome.runtime.onStartup.addListener(() => {
 });
 chrome.runtime.onMessage.addListener(
   (raw: unknown, sender, sendResponse: (reply: Reply) => void) => {
-    if (isRecord(raw) && ['downloads', 'offscreen-downloads'].includes(String(raw.target)))
+    if (
+      isRecord(raw) &&
+      ['downloads', 'offscreen-downloads', 'integration-event', 'integration'].includes(
+        String(raw.target),
+      )
+    )
       return false;
     void ready()
       .then(() => handleRequest(raw, sender))
@@ -42,7 +49,10 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender, respond) => {
   return true;
 });
 chrome.permissions.onRemoved.addListener(() => {
-  void pauseEngineIfPresent().catch(() => undefined);
+  void initializeQueue()
+    .then(() => queue.pauseAll())
+    .then(() => pauseEngineIfPresent())
+    .catch(() => undefined);
 });
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes[SETTINGS_KEY]) return;
@@ -51,5 +61,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     JSON.stringify(isRecord(change.oldValue) ? change.oldValue.neverTouch : null) !==
     JSON.stringify(isRecord(change.newValue) ? change.newValue.neverTouch : null)
   )
-    void pauseEngineIfPresent().catch(() => undefined);
+    void initializeQueue()
+      .then(() => queue.pauseAll())
+      .then(() => pauseEngineIfPresent())
+      .catch(() => undefined);
 });

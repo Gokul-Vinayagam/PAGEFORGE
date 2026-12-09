@@ -36,6 +36,14 @@ test.beforeEach(async () => {
     unknown
   >;
   manifest.host_permissions = ['http://127.0.0.1/*'];
+  manifest.permissions = [
+    ...(manifest.permissions as string[]),
+    'downloads',
+    'webRequest',
+    'contextMenus',
+    'alarms',
+  ];
+  manifest.optional_permissions = ['downloads.open'];
   await writeFile(join(extension, 'manifest.json'), JSON.stringify(manifest));
   await launch();
 });
@@ -181,6 +189,7 @@ test('interrupted download checkpoints recover after a complete browser restart'
   await page
     .getByLabel('File URL', { exact: true })
     .fill('http://127.0.0.1:4180/file?size=16777216&key=browser-restart');
+  await page.getByLabel('Remember URL for restart').check();
   await page.getByLabel('Compute SHA-256').check();
   await page.getByRole('button', { name: 'Add download', exact: true }).click();
   const persistedBytes = () =>
@@ -217,4 +226,115 @@ test('interrupted download checkpoints recover after a complete browser restart'
     timeout: 20000,
   });
   await expect(page.getByRole('article').locator('.checksum code')).toHaveText(/^[0-9a-f]{64}$/u);
+});
+
+async function enableInterception(): Promise<import('@playwright/test').Page> {
+  const manager = await context.newPage();
+  await manager.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await manager.getByText('Download integration & queue settings', { exact: true }).click();
+  await manager.getByLabel('Intercept eligible downloads').check();
+  await manager.getByRole('button', { name: 'Save integration settings' }).click();
+  await expect(manager.getByRole('status')).toHaveText('Integration settings saved.');
+  return manager;
+}
+async function browserItems(): Promise<chrome.downloads.DownloadItem[]> {
+  return worker.evaluate(() => chrome.downloads.search({}));
+}
+
+test('opt-in interception uses redirected final URL and suggested filename after complete staging', async () => {
+  const manager = await enableInterception();
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4180/fixture-page');
+  await page.getByRole('link', { name: 'Redirected public file' }).click();
+  await expect(
+    manager.getByRole('article', { name: 'Download server-suggested.zip' }),
+  ).toHaveAttribute('data-status', 'completed', { timeout: 20000 });
+  await expect
+    .poll(
+      async () =>
+        (await browserItems()).find((item) => item.finalUrl.endsWith('/downloads/fixture.zip'))
+          ?.state,
+    )
+    .toBe('interrupted');
+  const original = (await browserItems()).find((item) =>
+    item.finalUrl.endsWith('/downloads/fixture.zip'),
+  );
+  expect(original?.error).toBe('USER_CANCELED');
+});
+
+test('interception off and unreplayable cookie/one-time requests retain the browser original', async () => {
+  const manager = await context.newPage();
+  await manager.goto(`chrome-extension://${extensionId}/downloads.html`);
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4180/fixture-page');
+  await page.getByRole('link', { name: 'Redirected public file' }).click();
+  await expect
+    .poll(
+      async () =>
+        (await browserItems()).find((item) => item.finalUrl.endsWith('/downloads/fixture.zip'))
+          ?.state,
+    )
+    .toBe('complete');
+  await expect(manager.getByRole('article')).toHaveCount(0);
+  await enableInterception();
+  await context.addCookies([
+    { name: 'pageforge_fixture', value: 'allowed', url: 'http://127.0.0.1:4180' },
+  ]);
+  for (const [link, path] of [
+    ['Cookie file', '/downloads/protected.zip'],
+    ['One-time file', '/downloads/once.zip'],
+  ]) {
+    if (!link || !path) throw new Error('Missing fixture');
+    await page.getByRole('link', { name: link, exact: true }).click();
+    await expect
+      .poll(
+        async () => (await browserItems()).find((item) => item.finalUrl.endsWith(path))?.state,
+        { timeout: 20000 },
+      )
+      .toBe('complete');
+  }
+  await expect(manager.getByRole('article')).toHaveCount(0);
+});
+
+test('50-URL batch is previewed, queued paused, and survives a browser restart', async () => {
+  let manager = await context.newPage();
+  await manager.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await manager.getByText('Download integration & queue settings', { exact: true }).click();
+  await manager.getByRole('button', { name: 'Pause all', exact: true }).click();
+  await expect(manager.getByRole('status')).toHaveText('Queue paused.');
+  await manager.getByText('Batch URLs & grabbed links', { exact: true }).click();
+  await manager
+    .getByLabel('URLs or numeric patterns')
+    .fill('http://127.0.0.1:4180/batch/file[001-050].jpg');
+  await manager.getByRole('button', { name: 'Preview batch' }).click();
+  await expect(manager.getByText('50 URLs in preview · 50 selected (maximum 200)')).toBeVisible();
+  await manager.getByLabel('Remember these URLs for restart').check();
+  await manager.getByRole('button', { name: 'Add selected to queue' }).click();
+  await expect(manager.getByRole('article')).toHaveCount(50);
+  await context.close();
+  await launch();
+  manager = await context.newPage();
+  await manager.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await expect(manager.getByRole('article')).toHaveCount(50);
+  await expect(manager.locator('article[data-status="downloading"]')).toHaveCount(0);
+});
+
+test('explicit popup scan previews and filters page links without automatically downloading', async () => {
+  const popup = await context.newPage();
+  await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+  const fixture = await context.newPage();
+  await fixture.goto('http://127.0.0.1:4180/fixture-page');
+  const opened = context.waitForEvent('page');
+  await popup.evaluate(async () => {
+    const result = (await chrome.runtime.sendMessage({ target: 'integration', type: 'scan' })) as {
+      ok: boolean;
+    };
+    if (!result.ok) throw new Error('Scan failed');
+  });
+  const manager = await opened;
+  await manager.waitForURL(`chrome-extension://${extensionId}/downloads.html`);
+  await manager.getByLabel('Link extensions', { exact: true }).fill('jpg');
+  await manager.getByRole('button', { name: 'Filter grabbed links' }).click();
+  await expect(manager.getByText('50 URLs in preview · 50 selected (maximum 200)')).toBeVisible();
+  await expect(manager.getByRole('article')).toHaveCount(0);
 });

@@ -4,7 +4,7 @@ import type { AddDownload, EngineLimits, EngineSnapshot } from '../types';
 
 export type EngineCommand =
   | { type: 'list' }
-  | { type: 'add'; input: AddDownload }
+  | { type: 'add' | 'stage'; input: AddDownload }
   | { type: 'resume' | 'pause' | 'cancel' | 'remove'; id: string }
   | { type: 'limits'; limits: EngineLimits }
   | { type: 'pause-all' };
@@ -26,7 +26,8 @@ export function parseCommand(value: unknown): EngineCommand {
     case 'pause-all':
       return { type: value.type };
     case 'add':
-      return { type: 'add', input: parseAdd(value.input) };
+    case 'stage':
+      return { type: value.type, input: parseAdd(value.input) };
     case 'limits':
       return { type: 'limits', limits: parseLimits(value.limits) };
     case 'pause':

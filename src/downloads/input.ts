@@ -21,7 +21,10 @@ export function hostPattern(rawUrl: string): string {
   return `${url.protocol}//${url.hostname}/*`;
 }
 export function safeFilename(rawUrl: string): string {
-  let name = downloadUrl(rawUrl).pathname.split('/').pop() || 'download.bin';
+  return sanitizeFilename(downloadUrl(rawUrl).pathname.split('/').pop() || 'download.bin');
+}
+export function sanitizeFilename(value: string): string {
+  let name = value.split(/[\\/]/u).pop() || 'download.bin';
   try {
     name = decodeURIComponent(name);
   } catch {
@@ -50,7 +53,32 @@ export function parseAdd(value: unknown): AddDownload {
   const expected = value.expectedSha256;
   if (expected !== null && (typeof expected !== 'string' || !/^[0-9a-f]{64}$/iu.test(expected)))
     throw new Error('Expected SHA-256 must contain exactly 64 hexadecimal characters.');
+  if (value.filename !== undefined && typeof value.filename !== 'string')
+    throw new Error('Invalid filename.');
+  for (const key of ['sessionOnly', 'useCookies', 'urlMissing'])
+    if (value[key] !== undefined && typeof value[key] !== 'boolean')
+      throw new Error('Invalid request option.');
+  if (value.useCookies && !value.sessionOnly)
+    throw new Error('Cookie-assisted requests must be session-only.');
+  if (
+    value.expectedSize !== undefined &&
+    (typeof value.expectedSize !== 'number' ||
+      !Number.isSafeInteger(value.expectedSize) ||
+      value.expectedSize < 0)
+  )
+    throw new Error('Invalid expected size.');
+  if (
+    value.expectedMime !== undefined &&
+    (typeof value.expectedMime !== 'string' || value.expectedMime.length > 200)
+  )
+    throw new Error('Invalid expected MIME.');
   return {
+    ...(typeof value.filename === 'string' ? { filename: sanitizeFilename(value.filename) } : {}),
+    ...(value.sessionOnly === true ? { sessionOnly: true } : {}),
+    ...(value.useCookies === true ? { useCookies: true } : {}),
+    ...(value.urlMissing === true ? { urlMissing: true } : {}),
+    ...(typeof value.expectedSize === 'number' ? { expectedSize: value.expectedSize } : {}),
+    ...(typeof value.expectedMime === 'string' ? { expectedMime: value.expectedMime } : {}),
     url: downloadUrl(value.url).href,
     connections,
     checksum: value.checksum || expected !== null,

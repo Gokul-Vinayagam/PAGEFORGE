@@ -1,3 +1,6 @@
+vi.mock('../../src/downloads/output', () => ({
+  rememberOutput: vi.fn().mockResolvedValue(undefined),
+}));
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { saveToFolder, saveWithBrowser } from '../../src/downloads/export';
 

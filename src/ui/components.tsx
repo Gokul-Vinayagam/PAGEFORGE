@@ -17,7 +17,7 @@ export function Brand(): ReactNode {
 export function PhaseTag(): ReactNode {
   return (
     <span className="tag">
-      PHASE 02 <span aria-hidden="true">/</span> DOWNLOADS
+      PHASE 03 <span aria-hidden="true">/</span> DOWNLOADS
     </span>
   );
 }
@@ -67,7 +67,7 @@ export function PageLayout({
             <br />
             Everything stays with you.
           </p>
-          <small>PAGEFORGE / v0.2.0</small>
+          <small>PAGEFORGE / v0.3.0</small>
         </div>
       </aside>
       <main className="workspace-main">

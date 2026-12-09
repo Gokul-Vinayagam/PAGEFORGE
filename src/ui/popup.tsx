@@ -1,3 +1,4 @@
+import { integrationCall } from './integration-client';
 import { Icon } from './icon';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -94,6 +95,26 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
           </span>
         </button>
       </section>
+      <button
+        className="secondary full"
+        disabled={busy || !settings.enabled || Boolean(restriction) || !isExtension}
+        onClick={() => {
+          void (async () => {
+            setBusy(true);
+            try {
+              await integrationCall({ type: 'scan' });
+              setNotice('Links collected. Choose downloads in the manager.');
+            } catch {
+              setFailed(true);
+              setNotice('Could not scan this page. Reopen PageForge on an allowed website.');
+            } finally {
+              setBusy(false);
+            }
+          })();
+        }}
+      >
+        Grab all links
+      </button>
       <Notice message={notice} error={failed} />
       <div className="section-label">
         <h2>YOUR TOOLKIT</h2>
@@ -105,7 +126,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
             <Icon name="download" />
           </span>
           <strong>Downloads</strong>
-          <small>Phase 02 · Available</small>
+          <small>Phase 03 · Available</small>
         </a>
         <div className="tool planned">
           <span>
@@ -133,7 +154,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
         <span>
           <span className="status-dot" /> {status}
         </span>
-        <span>v0.2.0</span>
+        <span>v0.3.0</span>
       </footer>
     </main>
   );

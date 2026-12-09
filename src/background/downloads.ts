@@ -1,3 +1,4 @@
+import { queue, initializeQueue } from './queue';
 import { isRecord, readSettings } from '../shared/settings';
 import { pageRestriction } from '../shared/site-policy';
 import { hostPattern } from '../downloads/input';
@@ -24,7 +25,7 @@ async function ensureOffscreen(): Promise<void> {
   });
   await creating;
 }
-async function authorizeUrl(url: string): Promise<void> {
+export async function authorizeUrl(url: string): Promise<void> {
   const settings = await readSettings();
   const reason = pageRestriction(url, settings.neverTouch);
   if (reason) throw new Error(reason);
@@ -41,7 +42,7 @@ export async function routeDownload(
     throw new Error('Download actions are available only from the visible manager.');
   if (!isRecord(raw)) throw new Error('Invalid message.');
   const command = parseCommand(raw.command);
-  if (command.type === 'add') await authorizeUrl(command.input.url);
+  if (command.type === 'add' || command.type === 'stage') await authorizeUrl(command.input.url);
   if (command.type === 'resume') {
     const store = new IndexedDbStore();
     try {
@@ -52,6 +53,26 @@ export async function routeDownload(
       await store.close();
     }
   }
+  await initializeQueue();
+  if (command.type === 'add') {
+    const ids = await queue.enqueue([command.input]);
+    const reply = await sendEngine({ type: 'list' });
+    if (reply.ok && ids[0]) reply.result.id = ids[0];
+    return reply;
+  }
+  if (command.type === 'pause-all') {
+    await queue.pauseAll();
+    return sendEngine({ type: 'list' });
+  }
+  if (command.type === 'pause' || command.type === 'resume') {
+    await queue.action(command.id, command.type);
+    return sendEngine({ type: 'list' });
+  }
+  if (command.type === 'remove' || command.type === 'cancel')
+    await queue.action(command.id, 'remove');
+  return sendEngine(command);
+}
+export async function sendEngine(command: EngineCommand): Promise<EngineReply> {
   await ensureOffscreen();
   return chrome.runtime.sendMessage({
     target: 'offscreen-downloads',

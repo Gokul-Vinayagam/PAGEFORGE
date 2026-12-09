@@ -11,7 +11,13 @@ describe('production manifest contract', () => {
     expect(manifest).not.toHaveProperty('web_accessible_resources');
   });
   it('restricts code and declares explicit optional download permissions on extension pages', () => {
-    expect(manifest.optional_permissions).toEqual(['downloads']);
+    expect(manifest.optional_permissions).toEqual([
+      'downloads',
+      'contextMenus',
+      'alarms',
+      'downloads.open',
+      'webRequest',
+    ]);
     expect(manifest.optional_host_permissions).toEqual(['http://*/*', 'https://*/*']);
     expect(manifest.content_security_policy.extension_pages).toContain("worker-src 'self'");
     expect(manifest.content_security_policy.extension_pages).not.toMatch(/unsafe-eval/u);

@@ -20,7 +20,7 @@ export function explain(error: unknown): string {
   if (error instanceof DOMException && error.name === 'QuotaExceededError')
     return 'Local staging storage is full. Remove saved local copies or free disk space, then resume.';
   if (error instanceof TypeError)
-    return 'Network request failed. Check the URL, host permission, connection, and redirects. Paste the final direct URL; cookies and login replay are not supported in Phase 2.';
+    return 'Network request failed. Check the URL, host permission, connection, and redirects. Paste the final direct URL. Cookie-assisted requests remain subject to browser policy; original auth headers and POST bodies are not replayed.';
   return error instanceof Error ? error.message : 'Download failed unexpectedly.';
 }
 export function canRetry(error: unknown): boolean {

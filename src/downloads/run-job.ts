@@ -34,6 +34,8 @@ async function prepare(
   job.status = 'probing';
   context.changed();
   const fresh = await inspect(context);
+  if (job.expectedSize !== undefined && fresh.size !== job.expectedSize)
+    throw new Error('Response size differs from the browser download. Original retained.');
   fresh.ranges = fresh.ranges && fresh.validator !== null && !forceSingle;
   const requiredSize = Math.max(
     0,

@@ -1,3 +1,7 @@
+vi.mock('../../src/background/queue', () => ({
+  initializeQueue: vi.fn().mockResolvedValue(undefined),
+  queue: { enqueue: vi.fn().mockResolvedValue(['test-job']) },
+}));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { routeDownload } from '../../src/background/downloads';
 import { defaultSettings, SETTINGS_KEY } from '../../src/shared/settings';
@@ -57,10 +61,13 @@ describe('download coordinator authorization', () => {
     expect(sendMessage).not.toHaveBeenCalled();
   });
   it('uses a concrete WORKERS justification and forwards only parsed commands', async () => {
-    await routeDownload({ command }, sender);
+    await routeDownload({ command: { ...command, type: 'stage' } }, sender);
     expect(createDocument).toHaveBeenCalledWith(
       expect.objectContaining({ url: 'offscreen.html', reasons: ['WORKERS'] }),
     );
-    expect(sendMessage).toHaveBeenCalledWith({ target: 'offscreen-downloads', command });
+    expect(sendMessage).toHaveBeenCalledWith({
+      target: 'offscreen-downloads',
+      command: { ...command, type: 'stage' },
+    });
   });
 });

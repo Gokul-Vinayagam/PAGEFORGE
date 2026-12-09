@@ -1,5 +1,5 @@
 import { JobControls } from './control';
-import { explain } from './errors';
+import { canRetry, explain } from './errors';
 import { ConnectionPool, RateLimiter } from './flow-control';
 import { networkFetch } from './http';
 import type { Fetcher } from './http';
@@ -90,7 +90,7 @@ export class DownloadEngine {
     this.lastEvent = performance.now();
     this.emit(this.snapshot());
   }
-  async add(raw: unknown): Promise<string> {
+  async add(raw: unknown, deferred = false): Promise<string> {
     if (this.jobs.size + this.pendingAdds >= MAX_JOBS)
       throw new Error('Remove old local records before adding more than 200 downloads.');
     const input = parseAdd(raw),
@@ -98,7 +98,7 @@ export class DownloadEngine {
     const job: DownloadJob = {
       ...input,
       id: crypto.randomUUID(),
-      filename: safeFilename(input.url),
+      filename: input.filename ?? safeFilename(input.url),
       sha256: null,
       source: null,
       segments: [],
@@ -114,7 +114,8 @@ export class DownloadEngine {
       this.pendingAdds--;
     }
     this.jobs.set(job.id, job);
-    this.start(job);
+    if (!deferred) this.start(job);
+    else this.publish();
     return job.id;
   }
   private find(id: string): DownloadJob {
@@ -129,6 +130,8 @@ export class DownloadEngine {
       done: Promise.resolve(),
       stopAs: 'paused',
     };
+    job.retryable = false;
+    job.status = 'probing';
     this.active.set(job.id, run);
     this.meters.set(job.id, { bytes: 0, since: performance.now(), rate: 0 });
     run.done = this.execute(job, run).finally(() => {
@@ -142,6 +145,8 @@ export class DownloadEngine {
   private async execute(job: DownloadJob, run: ActiveRun): Promise<void> {
     let sink: FileSink | undefined;
     try {
+      if (job.urlMissing)
+        throw new Error('The private URL session ended. Remove this record and add the URL again.');
       sink = await this.files.open(job.id);
       await runJob({
         job,
@@ -149,7 +154,24 @@ export class DownloadEngine {
         store: this.store,
         pool: this.pool,
         limiter: this.limiter,
-        fetcher: this.fetcher,
+        fetcher: async (url, init) => {
+          const response = await this.fetcher(url, {
+            ...init,
+            credentials: job.useCookies ? 'include' : 'omit',
+          });
+          if (
+            job.expectedMime &&
+            response.ok &&
+            response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() !==
+              job.expectedMime.toLowerCase()
+          ) {
+            await response.body?.cancel();
+            throw new Error(
+              'Response type differs from the original download. Browser fallback retained.',
+            );
+          }
+          return response;
+        },
         signal: run.controller.signal,
         changed: () => this.publish(),
         observeChunk: (size) => {
@@ -170,6 +192,7 @@ export class DownloadEngine {
         },
       });
     } catch (error) {
+      job.retryable = canRetry(error);
       job.status = run.controller.signal.aborted ? run.stopAs : 'failed';
       job.message = run.controller.signal.aborted
         ? run.stopAs === 'cancelled'

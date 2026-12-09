@@ -159,3 +159,83 @@ test('500 MiB transfer and SHA-256 remain bounded in memory', async ({ page }) =
     await heap.close();
   }
 });
+
+test('cookie mode is session-only and a login-page response fails intercepted MIME checks', async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    { name: 'pageforge_fixture', value: 'allowed', url: 'http://127.0.0.1:4180' },
+  ]);
+  const result = await call(page, {
+    type: 'add',
+    input: {
+      url: 'http://127.0.0.1:4180/downloads/protected.zip',
+      connections: 2,
+      checksum: false,
+      expectedSha256: null,
+      sessionOnly: true,
+      useCookies: true,
+    },
+  });
+  if (!result.id) throw new Error('Missing ID');
+  await complete(page, result.id);
+  await call(page, { type: 'remove', id: result.id });
+  const failure = await call(page, {
+    type: 'add',
+    input: {
+      url: 'http://127.0.0.1:4180/downloads/login.zip',
+      connections: 2,
+      checksum: false,
+      expectedSha256: null,
+      sessionOnly: true,
+      expectedMime: 'application/zip',
+    },
+  });
+  await expect
+    .poll(
+      async () =>
+        (await call(page, { type: 'list' })).snapshot.jobs.find((job) => job.id === failure.id)
+          ?.status,
+    )
+    .toBe('failed');
+  await page.evaluate(() => window.pageforgeFixture.crash());
+  const restored = (await call(page, { type: 'list' })).snapshot.jobs.find(
+    (job) => job.id === failure.id,
+  );
+  expect(restored?.urlMissing).toBe(true);
+  expect(restored?.url).toBe('http://127.0.0.1:4180/');
+});
+
+test('durable queue limits real worker jobs and recovers paused after worker loss', async ({
+  page,
+}) => {
+  const inputs = Array.from({ length: 4 }, (_, i) => ({
+    url: `http://127.0.0.1:4180/file?size=8388608&mode=slow&delay=30&key=queue-${i}`,
+    connections: 2,
+    checksum: false,
+    expectedSha256: null,
+  }));
+  const state = await page.evaluate(
+    (values) => window.pageforgeFixture.queue('add', values),
+    inputs,
+  );
+  expect(state.entries.filter((entry) => entry.state === 'active')).toHaveLength(2);
+  expect(state.entries.filter((entry) => entry.state === 'waiting')).toHaveLength(2);
+  await page.evaluate(() => window.pageforgeFixture.crash());
+  const restored = await page.evaluate(() => window.pageforgeFixture.queue('restart'));
+  expect(restored.running).toBe(false);
+  expect(restored.entries.every((entry) => entry.state === 'paused')).toBe(true);
+  await page.evaluate(() => window.pageforgeFixture.queue('resume'));
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => window.pageforgeFixture.queue('pump'));
+        return (await call(page, { type: 'list' })).snapshot.jobs.filter(
+          (job) => job.status === 'completed',
+        ).length;
+      },
+      { timeout: 20000 },
+    )
+    .toBe(4);
+});

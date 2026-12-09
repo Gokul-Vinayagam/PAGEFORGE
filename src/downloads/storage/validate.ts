@@ -79,6 +79,7 @@ export function validateStoredJob(value: unknown): DownloadJob {
       return invalid();
   return {
     ...input,
+    retryable: value.retryable === true,
     id,
     filename: value.filename,
     message: value.message,

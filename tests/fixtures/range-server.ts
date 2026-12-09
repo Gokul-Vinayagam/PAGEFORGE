@@ -11,6 +11,7 @@ export interface RequestLog {
 export async function startRangeServer(port = 0) {
   const versions = new Map<string, number>(),
     dropped = new Set<string>();
+  const consumed = new Set<string>();
   const requests: RequestLog[] = [];
   let active = 0,
     peak = 0,
@@ -27,7 +28,13 @@ export async function startRangeServer(port = 0) {
   }
   const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   const server = createServer((req, res) => {
-    res.setHeader('Access-Control-Allow-Origin', '*');
+    const origin = req.headers.origin;
+    res.setHeader(
+      'Access-Control-Allow-Origin',
+      origin?.startsWith('http://127.0.0.1:') ? origin : '*',
+    );
+    if (origin?.startsWith('http://127.0.0.1:'))
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Range, If-Range');
     res.setHeader(
@@ -41,7 +48,54 @@ export async function startRangeServer(port = 0) {
       return;
     }
     const url = new URL(req.url ?? '/', 'http://127.0.0.1');
-    const key = url.searchParams.get('key') ?? 'default';
+    const key = url.searchParams.get('key') ?? url.pathname;
+    if (url.pathname === '/fixture-login') {
+      res.setHeader('Set-Cookie', 'pageforge_fixture=allowed; Path=/; HttpOnly; SameSite=Lax');
+      res.end('Local fixture login enabled. No real account.');
+      return;
+    }
+    if (url.pathname === '/redirect-download') {
+      res.writeHead(302, { Location: '/downloads/fixture.zip' });
+      res.end();
+      return;
+    }
+    if (url.pathname === '/fixture-page') {
+      res.setHeader('Content-Type', 'text/html');
+      res.end(
+        '<!doctype html><title>Download fixture</title><a href="/redirect-download">Redirected public file</a><a href="/downloads/protected.zip">Cookie file</a><a href="/downloads/once.zip">One-time file</a>' +
+          Array.from(
+            { length: 50 },
+            (_, i) =>
+              '<a href="/batch/file' +
+              String(i + 1).padStart(3, '0') +
+              '.jpg">File ' +
+              (i + 1) +
+              '</a>',
+          ).join(''),
+      );
+      return;
+    }
+    if (
+      url.pathname === '/downloads/protected.zip' &&
+      !req.headers.cookie?.includes('pageforge_fixture=allowed')
+    ) {
+      res.writeHead(401);
+      res.end();
+      return;
+    }
+    if (url.pathname === '/downloads/login.zip') {
+      res.setHeader('Content-Type', 'text/html');
+      res.end('<h1>Sign in</h1>');
+      return;
+    }
+    if (url.pathname === '/downloads/once.zip') {
+      if (consumed.has(key)) {
+        res.writeHead(403);
+        res.end();
+        return;
+      }
+      if (req.method === 'GET' && !req.headers.range) consumed.add(key);
+    }
     if (url.pathname === '/health') {
       res.end('ready');
       return;
@@ -68,7 +122,8 @@ export async function startRangeServer(port = 0) {
       res.end();
       return;
     }
-    const mode = url.searchParams.get('mode') ?? 'range';
+    const mode =
+      url.searchParams.get('mode') ?? (url.pathname.startsWith('/downloads/') ? 'slow' : 'range');
     const version = versions.get(key) ?? 1;
     const etag = `"${key}-${version}-${size}"`;
     const modified = new Date(Date.UTC(2025, 0, 1, 0, 0, version)).toUTCString();
@@ -77,7 +132,12 @@ export async function startRangeServer(port = 0) {
     if (requests.length > 10000) requests.shift();
     if (mode !== 'no-validator' && mode !== 'last-modified') res.setHeader('ETag', etag);
     if (mode !== 'no-validator') res.setHeader('Last-Modified', modified);
-    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader(
+      'Content-Type',
+      url.pathname.endsWith('.zip') ? 'application/zip' : 'application/octet-stream',
+    );
+    if (url.pathname.startsWith('/downloads/'))
+      res.setHeader('Content-Disposition', 'attachment; filename="server-suggested.zip"');
     if (req.method === 'HEAD') {
       if (mode === 'head-405') {
         res.writeHead(405);

@@ -1,3 +1,4 @@
+import { rememberOutput } from './output';
 import { IndexedDbStore } from './storage/indexed-db';
 import { stagedFile } from './storage/opfs';
 import { safeFilename } from './input';
@@ -12,7 +13,7 @@ async function completedFile(id: string): Promise<{ file: File; filename: string
     const file = await stagedFile(id);
     if (file.size !== job.source?.size)
       throw new Error('Local staging is missing or truncated. Download this file again.');
-    return { file, filename: safeFilename(job.url) };
+    return { file, filename: job.filename || safeFilename(job.url) };
   } finally {
     await store.close();
   }
@@ -99,6 +100,7 @@ export async function saveWithBrowser(id: string): Promise<string> {
           finish(error instanceof Error ? error : new Error('Cannot check browser save status.')),
         );
     });
+    await rememberOutput(id, downloadId);
     return 'Browser save completed. Your staged copy is retained.';
   } finally {
     URL.revokeObjectURL(url);

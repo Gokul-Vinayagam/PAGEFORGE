@@ -9,7 +9,8 @@ export async function dispatch(engine: DownloadEngine, raw: unknown): Promise<En
     case 'list':
       break;
     case 'add':
-      id = await engine.add(command.input);
+    case 'stage':
+      id = await engine.add(command.input, command.type === 'stage');
       break;
     case 'limits':
       await engine.setLimits(command.limits);
