@@ -1,0 +1,140 @@
+import { Icon } from './icon';
+import { useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { Settings } from '../shared/settings';
+import { errorMessage, request } from '../shared/protocol';
+import { pageRestriction } from '../shared/site-policy';
+import { Brand, Notice, PhaseTag } from './components';
+import { isExtension } from './use-settings';
+
+export function Popup({ settings }: { settings: Settings }): ReactNode {
+  const [status, setStatus] = useState('Connecting…');
+  const [site, setSite] = useState('Current tab');
+  const [restriction, setRestriction] = useState('Checking page access…');
+  const [notice, setNotice] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!isExtension) {
+      setStatus('Design preview');
+      setRestriction('Load the unpacked extension to use page tools.');
+      return;
+    }
+    void request({ type: 'status' })
+      .then(setStatus)
+      .catch((error: unknown) => setStatus(errorMessage(error)));
+    void chrome.tabs
+      .query({ active: true, currentWindow: true })
+      .then(([tab]) => {
+        const url = tab?.url;
+        if (url) {
+          try {
+            setSite(new URL(url).hostname || 'Browser page');
+          } catch {
+            setSite('Unavailable page');
+          }
+        }
+        setRestriction(pageRestriction(url, settings.neverTouch) ?? '');
+      })
+      .catch((error: unknown) => setRestriction(errorMessage(error)));
+  }, [settings.neverTouch]);
+
+  async function openPanel(): Promise<void> {
+    setBusy(true);
+    setFailed(false);
+    setNotice('');
+    try {
+      setNotice(await request({ type: 'panel:open' }));
+    } catch (error) {
+      setFailed(true);
+      setNotice(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="popup">
+      <header className="popup-header">
+        <Brand />
+        <a className="icon-link" href="options.html" target="_blank" aria-label="Open settings">
+          <Icon name="settings" />
+        </a>
+      </header>
+      <div className="popup-intro">
+        <PhaseTag />
+        <h1>
+          Make room for
+          <br />
+          <em>your kind of browsing.</em>
+        </h1>
+        <p>A quieter, more capable browser. Built locally.</p>
+      </div>
+      <section className="site-card" aria-labelledby="current-site">
+        <div className="site-heading">
+          <span className={`status-dot ${settings.enabled ? '' : 'paused'}`} />
+          <h2 id="current-site">{site}</h2>
+          <span className="pill">{settings.enabled ? 'Ready' : 'Paused'}</span>
+        </div>
+        <p>
+          {!settings.enabled
+            ? 'Page tools are paused. Re-enable them in Settings.'
+            : restriction || 'Open a small panel to check the page connection.'}
+        </p>
+        <button
+          className="primary full"
+          disabled={busy || !settings.enabled || Boolean(restriction) || !isExtension}
+          onClick={() => {
+            void openPanel();
+          }}
+        >
+          {busy ? 'Opening…' : 'Open page panel'}{' '}
+          <span>
+            <Icon name="arrow" />
+          </span>
+        </button>
+      </section>
+      <Notice message={notice} error={failed} />
+      <div className="section-label">
+        <h2>YOUR TOOLKIT</h2>
+        <span>On the roadmap</span>
+      </div>
+      <div className="tool-grid">
+        <a href="downloads.html" target="_blank" className="tool">
+          <span>
+            <Icon name="download" />
+          </span>
+          <strong>Downloads</strong>
+          <small>Phase 02 · Preview</small>
+        </a>
+        <div className="tool planned">
+          <span>
+            <Icon name="shield" />
+          </span>
+          <strong>Blocker</strong>
+          <small>Phase 04 · Planned</small>
+        </div>
+        <div className="tool planned">
+          <span>
+            <Icon name="target" />
+          </span>
+          <strong>Page editor</strong>
+          <small>Phase 05 · Planned</small>
+        </div>
+        <div className="tool planned">
+          <span>
+            <Icon name="play" />
+          </span>
+          <strong>Media tools</strong>
+          <small>Phase 07 · Planned</small>
+        </div>
+      </div>
+      <footer className="popup-footer">
+        <span>
+          <span className="status-dot" /> {status}
+        </span>
+        <span>v0.1.0</span>
+      </footer>
+    </main>
+  );
+}

@@ -1,0 +1,83 @@
+import { Icon } from './icon';
+import type { ReactNode } from 'react';
+
+export function Brand(): ReactNode {
+  return (
+    <a className="brand" href="popup.html" aria-label="PageForge home">
+      <span className="brand-mark" aria-hidden="true">
+        P<span>F</span>
+      </span>
+      <span>
+        PageForge<small>YOUR BROWSER, YOUR WORKSPACE</small>
+      </span>
+    </a>
+  );
+}
+
+export function PhaseTag(): ReactNode {
+  return (
+    <span className="tag">
+      PHASE 01 <span aria-hidden="true">/</span> FOUNDATION
+    </span>
+  );
+}
+
+export function Notice({
+  message,
+  error = false,
+}: {
+  message: string;
+  error?: boolean;
+}): ReactNode {
+  return message ? (
+    <p className={`notice ${error ? 'error' : ''}`} role={error ? 'alert' : 'status'}>
+      {message}
+    </p>
+  ) : null;
+}
+
+export function PageLayout({
+  title,
+  eyebrow,
+  children,
+}: {
+  title: string;
+  eyebrow: string;
+  children: ReactNode;
+}): ReactNode {
+  const page = document.body.dataset.page;
+  return (
+    <div className="workspace">
+      <aside className="sidebar">
+        <Brand />
+        <p className="nav-caption">WORKSPACE</p>
+        <nav aria-label="Workspace">
+          <a href="downloads.html" aria-current={page === 'downloads' ? 'page' : undefined}>
+            <Icon name="download" /> <span>Downloads</span>
+            <span className="nav-dot" />
+          </a>
+          <a href="options.html" aria-current={page === 'options' ? 'page' : undefined}>
+            <Icon name="settings" /> <span>Settings</span>
+          </a>
+        </nav>
+        <div className="sidebar-foot">
+          <span className="status-dot" /> Local by design
+          <p>
+            No accounts. No telemetry.
+            <br />
+            Everything stays with you.
+          </p>
+          <small>PAGEFORGE / v0.1.0</small>
+        </div>
+      </aside>
+      <main className="workspace-main">
+        <div className="topline">
+          <span>{eyebrow}</span>
+          <PhaseTag />
+        </div>
+        <h1>{title}</h1>
+        {children}
+      </main>
+    </div>
+  );
+}

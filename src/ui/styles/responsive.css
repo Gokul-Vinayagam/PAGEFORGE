@@ -1,0 +1,49 @@
+@media (max-width: 900px) {
+  .sidebar {
+    width: 200px;
+    padding: 24px 18px;
+  }
+  .workspace-main {
+    padding: 30px;
+  }
+  .topline {
+    flex-wrap: wrap;
+  }
+  .workspace-main h1 {
+    font-size: 30px;
+  }
+}
+@media (max-width: 620px) {
+  .workspace {
+    display: block;
+  }
+  .sidebar {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 18px;
+  }
+  .sidebar nav {
+    display: flex;
+    margin-top: 18px;
+  }
+  .nav-caption,
+  .sidebar-foot {
+    display: none;
+  }
+  .workspace-main {
+    padding: 24px 18px;
+  }
+  .topline {
+    padding-bottom: 25px;
+  }
+  .card {
+    padding: 18px;
+  }
+  .setting-row {
+    gap: 12px;
+  }
+  .save-bar > span {
+    max-width: 130px;
+  }
+}

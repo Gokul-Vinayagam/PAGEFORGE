@@ -1,0 +1,19 @@
+import { build } from 'vite';
+import { resolve } from 'node:path';
+
+await build();
+// executeScript files are classic scripts, so emit one self-contained IIFE (no imports).
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    target: 'chrome120',
+    lib: {
+      entry: resolve('src/content/index.ts'),
+      name: 'PageForgeContent',
+      formats: ['iife'],
+      fileName: () => 'content.js',
+    },
+  },
+});
