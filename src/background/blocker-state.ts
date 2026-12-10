@@ -102,7 +102,8 @@ export async function applyBlocker(raw: unknown, persist = true): Promise<Blocke
     shared = await readSettings(),
     pauses = await readPauses();
   const dnr = await chrome.permissions.contains({ permissions: ['declarativeNetRequest'] });
-  if (config.enabled && !dnr) throw new Error('Enable network protection permission first.');
+  if (config.enabled && config.network && !dnr)
+    throw new Error('Enable network protection permission first.');
   if (
     config.enabled &&
     config.popup &&
@@ -180,9 +181,12 @@ export async function restoreBlocker(): Promise<void> {
   const config = await storeConfig();
   if (
     config.enabled &&
+    config.network &&
     !(await chrome.permissions.contains({ permissions: ['declarativeNetRequest'] }))
   )
-    config.enabled = false;
+    config.network = false;
+  if (config.popup && !(await chrome.permissions.contains({ permissions: ['contentSettings'] })))
+    config.popup = false;
   await applyBlocker(config);
 }
 let listening = false;

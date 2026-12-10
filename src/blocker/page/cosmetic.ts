@@ -34,17 +34,25 @@ export class Cosmetics {
     this.stop();
     this.stopped = false;
     this.observer = new MutationObserver((records) => {
+      const changed = new Set<Element>();
       for (const record of records) {
-        if (record.type === 'attributes' && record.target instanceof HTMLElement) {
-          const target = record.target,
-            prior = this.hidden.get(target);
-          if (prior && !this.rules.some((r) => target.matches(r.selector))) {
-            target.style.setProperty('display', prior.value, prior.priority);
-            this.hidden.delete(target);
-          }
-          this.addRoot(target);
+        if (record.target instanceof Element) {
+          if (changed.size < 100) changed.add(record.target);
+          else this.stats.capped = true;
+          if (record.type === 'attributes') this.addRoot(record.target);
         }
         for (const node of record.addedNodes) if (node instanceof Element) this.addRoot(node);
+      }
+      // Recheck related hidden nodes once per batch, not once per mutation. A login/editor
+      // can replace an ad without changing its class. Never inspect text or form values.
+      const targets = [...changed];
+      for (const element of this.hidden.keys()) {
+        if (
+          !element.isConnected ||
+          (targets.some((target) => element.contains(target) || target.contains(element)) &&
+            (protectedElement(element) || !this.rules.some((r) => element.matches(r.selector))))
+        )
+          this.restoreElement(element);
       }
       this.schedule();
     });
@@ -52,7 +60,18 @@ export class Cosmetics {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['class', 'id', 'role', 'aria-label'],
+      attributeFilter: [
+        ...new Set([
+          'class',
+          'id',
+          'role',
+          'aria-label',
+          'contenteditable',
+          ...this.rules.flatMap((r) =>
+            [...r.selector.matchAll(/\[([a-z0-9-]+)/gu)].flatMap((m) => (m[1] ? [m[1]] : [])),
+          ),
+        ]),
+      ],
     });
     this.addRoot(document.documentElement);
     this.schedule();
@@ -149,6 +168,17 @@ export class Cosmetics {
       .slice(0, 30);
     return { ...this.stats };
   }
+  private restoreElement(element: HTMLElement): void {
+    const prior = this.hidden.get(element);
+    if (
+      prior &&
+      element.style.getPropertyValue('display') === 'none' &&
+      element.style.getPropertyPriority('display') === 'important'
+    )
+      element.style.setProperty('display', prior.value, prior.priority);
+    this.hidden.delete(element);
+    this.stats.hidden = this.hidden.size;
+  }
   stop(): void {
     this.stopped = true;
     this.observer?.disconnect();
@@ -156,12 +186,7 @@ export class Cosmetics {
     clearTimeout(this.timer);
     this.timer = undefined;
     this.roots.clear();
-    for (const [element, prior] of this.hidden)
-      if (
-        element.style.getPropertyValue('display') === 'none' &&
-        element.style.getPropertyPriority('display') === 'important'
-      )
-        element.style.setProperty('display', prior.value, prior.priority);
+    for (const element of this.hidden.keys()) this.restoreElement(element);
     for (const [element, prior] of this.scroll)
       if (
         element.style.getPropertyValue('overflow') === 'auto' &&

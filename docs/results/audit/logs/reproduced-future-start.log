@@ -1,0 +1,55 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.2 /workspace/scratch/da30286ea79c/pageforge
+
+ ❯ tests/integration/startup.test.ts (3 tests | 1 failed) 21ms
+   × waits for a future scheduled start instead of auto-resuming on browser restart 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/startup.test.ts > waits for a future scheduled start instead of auto-resuming on browser restart
+AssertionError: expected "vi.fn()" to not be called with arguments: [ ObjectContaining {"type": "resume"} ]
+
+Received:
+
+  1st vi.fn() call:
+
+  [
+    {
+-     "type": "resume",
++     "type": "list",
+    },
+  ]
+
+  2nd vi.fn() call:
+
+  [
+    {
+-     "type": "resume",
++     "type": "list",
+    },
+  ]
+
+  3rd vi.fn() call:
+
+Compared values have no visual difference.
+
+
+Number of calls: 3
+
+ ❯ tests/integration/startup.test.ts:70:30
+     68|   const { initializeQueue } = await import('../../src/background/queue…
+     69|   await initializeQueue();
+     70|   expect(fixture.engine).not.toHaveBeenCalledWith(expect.objectContain…
+       |                              ^
+     71|   expect(fixture.state?.running).toBe(false);
+     72| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  17:06:52
+   Duration  302ms (transform 50%, tests 26%, import 18%, worker 5%)
+

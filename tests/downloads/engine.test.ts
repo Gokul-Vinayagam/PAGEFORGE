@@ -217,3 +217,61 @@ it('invalidates offsets if the disk flush fails, then safely restarts', async ()
   await engine.settled(id);
   expect(engine.snapshot().jobs[0]?.sha256).toBe(expected(1024 * 1024));
 });
+
+it.each(['commit', 'close', 'failed-commit'])(
+  'never exposes completion to interception before final %s succeeds',
+  async (boundary) => {
+    let release = (): void => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let reached = (): void => undefined;
+    const arrived = new Promise<void>((resolve) => {
+      reached = resolve;
+    });
+    const put = store.put.bind(store);
+    if (boundary !== 'close')
+      store.put = async (job) => {
+        if (job.status === 'completed') {
+          reached();
+          await gate;
+          if (boundary === 'failed-commit') throw new Error('Simulated completion commit failure');
+        }
+        await put(job);
+      };
+    engine = new DownloadEngine(
+      store,
+      boundary === 'close'
+        ? {
+            remove: (id) => files.remove(id),
+            open: async (id) => {
+              const sink = await files.open(id);
+              return {
+                ...sink,
+                close: async () => {
+                  reached();
+                  await gate;
+                  await sink.close();
+                },
+              };
+            },
+          }
+        : files,
+    );
+    await engine.initialize();
+    const id = await add('range', 1024);
+    await arrived;
+    try {
+      expect(engine.snapshot().jobs[0]?.status).not.toBe('completed');
+      expect(engine.snapshot().jobs[0]?.message).toBe(
+        'Finalizing local staging and durable state.',
+      );
+    } finally {
+      release();
+    }
+    await engine.settled(id);
+    expect(engine.snapshot().jobs[0]?.status).toBe(
+      boundary === 'failed-commit' ? 'failed' : 'completed',
+    );
+  },
+);

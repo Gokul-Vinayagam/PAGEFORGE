@@ -1,0 +1,48 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:engine-browser
+> playwright test --config playwright.engine.config.ts --grep editable/main|data-attribute
+
+[WebServer] (node:31) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:73) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser-engine/blocker.spec.ts:145:1 › editable/main roots and newly inserted form controls stay visible (5.3s)
+(node:157) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/browser-engine/blocker.spec.ts:172:1 › data-attribute changes are observed and site-owned style changes survive undo (270ms)
+
+
+  1) tests/browser-engine/blocker.spec.ts:145:1 › editable/main roots and newly inserted form controls stay visible 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  locator('#ad-banner')
+    Expected: visible
+    Received: hidden
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeVisible" locator('#ad-banner') with timeout 5000ms
+      - waiting for locator('#ad-banner')
+        14 × locator resolved to <div id="ad-banner" class="advertisement">…</div>
+           - unexpected value "hidden"
+
+
+      167 |     element.append(form);
+      168 |   });
+    > 169 |   await expect(page.locator('#ad-banner')).toBeVisible();
+          |                                            ^
+      170 | });
+      171 |
+      172 | test('data-attribute changes are observed and site-owned style changes survive undo', async ({
+        at /workspace/scratch/da30286ea79c/pageforge/tests/browser-engine/blocker.spec.ts:169:44
+
+    Error Context: test-results/blocker-editable-main-root-7f89b--form-controls-stay-visible/error-context.md
+
+  1 failed
+    tests/browser-engine/blocker.spec.ts:145:1 › editable/main roots and newly inserted form controls stay visible 
+  1 passed (7.9s)

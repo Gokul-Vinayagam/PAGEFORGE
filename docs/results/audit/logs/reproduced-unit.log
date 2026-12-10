@@ -1,0 +1,47 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v5.1.2 /workspace/scratch/da30286ea79c/pageforge
+
+ ❯ tests/blocker/broker.test.ts (7 tests | 1 failed) 31ms
+   × restores remaining protection after the optional popup permission is revoked 5ms
+ ❯ tests/downloads/engine.test.ts (23 tests | 3 failed) 4360ms
+   × never exposes completion to interception before final commit succeeds 17ms
+   × never exposes completion to interception before final close succeeds 14ms
+   × never exposes completion to interception before final failed-commit succeeds 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/blocker/broker.test.ts > restores remaining protection after the optional popup permission is revoked
+Error: Popup control permission is missing.
+ ❯ applyBlocker src/background/blocker-state.ts:111:11
+    109|     !(await chrome.permissions.contains({ permissions: ['contentSettin…
+    110|   )
+    111|     throw new Error('Popup control permission is missing.');
+       |           ^
+    112|   const invalidCustom = customIssues(config);
+    113|   if (invalidCustom.length) throw new Error(invalidCustom[0]);
+ ❯ restoreBlocker src/background/blocker-state.ts:186:3
+ ❯ tests/blocker/broker.test.ts:163:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/downloads/engine.test.ts > never exposes completion to interception before final commit succeeds
+ FAIL  tests/downloads/engine.test.ts > never exposes completion to interception before final close succeeds
+ FAIL  tests/downloads/engine.test.ts > never exposes completion to interception before final failed-commit succeeds
+AssertionError: expected 'completed' not to be 'completed' // Object.is equality
+ ❯ tests/downloads/engine.test.ts:248:53
+    246|     await arrived;
+    247|     try {
+    248|       expect(engine.snapshot().jobs[0]?.status).not.toBe('completed');
+       |                                                     ^
+    249|     } finally { release(); }
+    250|     await engine.settled(id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 26 passed (30)
+   Start at  11:55:46
+   Duration  4.68s (tests 95%, import 2%, transform 2%)
+

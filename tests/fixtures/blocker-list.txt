@@ -1,0 +1,7 @@
+! PageForge local acceptance fixture; deliberately includes rejected syntax.
+||127.0.0.1/tests/fixtures/pixel.svg*$image
+127.0.0.1##.advertisement
+||ads.example^$third-party,script
+@@||ads.example/allowed*$script
+##body
+||ads.example^$redirect=noop.js

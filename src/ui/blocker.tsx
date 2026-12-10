@@ -48,7 +48,7 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
   async function save(): Promise<string> {
     const next = parseConfig(config),
       permissions: chrome.runtime.ManifestPermission[] = [];
-    if (next.enabled) permissions.push('declarativeNetRequest');
+    if (next.enabled && next.network) permissions.push('declarativeNetRequest');
     if (next.enabled && next.popup) permissions.push('contentSettings');
     const origins =
       next.enabled && next.cosmetic

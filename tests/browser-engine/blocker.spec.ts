@@ -141,3 +141,93 @@ test('recycled SPA nodes restore their original style and cached-page lifecycle 
   );
   await expect(page.locator('.promo-overlay')).toBeHidden();
 });
+
+test('editable/main roots and newly inserted form controls stay visible', async ({ page }) => {
+  await page.evaluate(() => {
+    for (const [id, attr, value] of [
+      ['editable', 'contenteditable', ''],
+      ['role-main', 'role', 'main'],
+    ] as const) {
+      const element = document.createElement('div');
+      element.id = id;
+      element.className = 'advertisement';
+      element.setAttribute(attr, value);
+      element.textContent = 'Essential content';
+      document.body.append(element);
+    }
+  });
+  await page.waitForTimeout(250);
+  await expect(page.locator('#editable')).toBeVisible();
+  await expect(page.locator('#role-main')).toBeVisible();
+  await expect(page.locator('#ad-banner')).toBeHidden();
+  await page.locator('#ad-banner').evaluate((element) => {
+    const form = document.createElement('form');
+    const input = document.createElement('input');
+    input.type = 'password';
+    form.append(input);
+    element.append(form);
+  });
+  await expect(page.locator('#ad-banner')).toBeVisible();
+});
+
+test('data-attribute changes are observed and site-owned style changes survive undo', async ({
+  page,
+}) => {
+  await page.evaluate(async () => {
+    await window.blockerFixture.setRules('##[data-ad-slot]');
+    const element = document.createElement('div');
+    element.id = 'recycled-data';
+    element.textContent = 'Dynamic content';
+    document.body.append(element);
+  });
+  await page.waitForTimeout(250);
+  await expect(page.locator('#recycled-data')).toBeVisible();
+  await page
+    .locator('#recycled-data')
+    .evaluate((element) => element.setAttribute('data-ad-slot', 'fixture'));
+  await expect(page.locator('#recycled-data')).toBeHidden();
+  await page.locator('#recycled-data').evaluate((element) => {
+    (element as HTMLElement).style.display = 'grid';
+    element.removeAttribute('data-ad-slot');
+  });
+  await expect(page.locator('#recycled-data')).toHaveCSS('display', 'grid');
+  await page.evaluate(() => window.blockerFixture.page.undo());
+  await expect(page.locator('#recycled-data')).toHaveCSS('display', 'grid');
+});
+
+test('zapper highlights on hover, hides once and previews similar elements without saving', async ({
+  page,
+}) => {
+  await page.evaluate(() => window.blockerFixture.page.zap());
+  const first = page.locator('.sponsored-card').first();
+  await first.hover();
+  await expect(page.locator('pageforge-blocker-ui').locator('.outline')).toBeVisible();
+  await first.click();
+  await page.getByRole('button', { name: 'Hide once', exact: true }).click();
+  await expect(first).toBeHidden();
+  await expect(page.locator('.sponsored-card').nth(1)).toBeVisible();
+  expect(await page.evaluate(() => window.blockerFixture.saved)).toEqual([]);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await page.getByRole('button', { name: 'Block similar elements' }).click();
+  await expect(page.getByRole('status')).toContainText('2 matches');
+  await page.getByRole('button', { name: 'Preview hide' }).click();
+  await expect(first).toBeHidden();
+  await expect(page.locator('.sponsored-card').nth(1)).toBeHidden();
+  expect(await page.evaluate(() => window.blockerFixture.saved)).toEqual([]);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(first).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('pageforge-blocker-ui')).toHaveCount(0);
+});
+
+test('removed hidden subtrees release references without waiting for a new insertion', async ({
+  page,
+}) => {
+  await page.evaluate(async () => window.blockerFixture.setRules('##.advertisement'));
+  await expect(page.locator('#ad-banner')).toBeHidden();
+  expect((await page.evaluate(() => window.blockerFixture.stats())).hidden).toBe(1);
+  await page.locator('#ad-banner').evaluate((element) => element.remove());
+  await expect
+    .poll(async () => (await page.evaluate(() => window.blockerFixture.stats())).hidden)
+    .toBe(0);
+});

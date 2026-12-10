@@ -156,3 +156,19 @@ Phase 3 manual acceptance remains open. Phase 4 proceeded under the user's expli
 instruction. Its local blocker implementation is delivered as
 `feat: add local declarative and cosmetic blocker (phase 4)`; browser API and manual
 acceptance remain open. No Phase 5 or site-specific media work was started.
+
+## Phase 3 + Phase 4 acceptance audit — 2026-12-10
+
+- [x] Review real implementation, fixtures, permissions, message boundaries and documented criteria.
+- [x] Reproduce/fix completion-before-finalization exposure, expired-stop auto-resume race,
+      popup-permission restoration failure and cosmetic protection gaps; add regression tests.
+- [x] Reduce cosmetic-only permission requests, preserve the existing feature set, run available checks.
+- [x] Add numbered dual-browser cases with preconditions/actions/expected/actual/status and current audit report.
+- [ ] Phase 3 accepted: pending real Chrome/Edge browser API and manual verification.
+- [ ] Phase 4 accepted: pending real Chrome/Edge browser API and manual verification.
+- [ ] Full extension E2E: BLOCKED before assertions by the environment's profile socket restriction.
+- [ ] User's Chrome and Edge checklist execution: NOT TESTED; user action required.
+
+See [docs/ACCEPTANCE-AUDIT.md](docs/ACCEPTANCE-AUDIT.md) for exact automated evidence,
+remaining checks and fixes. Phase 1/2 user acceptance is preserved; Phase 5 remains
+unauthorized. No acceptance box was checked based solely on local fixtures or mocks.

@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Kolkata",
+  "baseline_commit": "9c41992",
+  "phase3_acceptance": "PENDING",
+  "phase4_acceptance": "PENDING",
+  "personal_chrome": "NOT TESTED",
+  "edge": "NOT TESTED",
+  "commands": [
+    {
+      "command": "npm ci",
+      "status": "PASS",
+      "exit": 0
+    },
+    {
+      "command": "npm run check",
+      "status": "PASS",
+      "exit": 0,
+      "test_files": 22,
+      "tests_passed": 144,
+      "non_blocker_including_phase1_2": 119,
+      "blocker": 25
+    },
+    {
+      "command": "npm run fixtures:range",
+      "status": "PASS",
+      "note": "Started; health and one-byte 206 smoke verified; explicitly stopped"
+    },
+    {
+      "command": "npm run test:engine-browser",
+      "status": "PASS",
+      "exit": 0,
+      "tests_passed": 15,
+      "download": 5,
+      "blocker_dom": 10,
+      "executable": "/tmp/chromium",
+      "scope": "Worker/OPFS/DOM harness, not extension API acceptance"
+    },
+    {
+      "command": "npm run test:memory",
+      "status": "PASS",
+      "exit": 0,
+      "bytes": 524288000
+    },
+    {
+      "command": "npm run test:preview",
+      "status": "PASS",
+      "exit": 0,
+      "tests_passed": 5,
+      "executable": "/tmp/chromium"
+    },
+    {
+      "command": "npm run test:e2e -- --max-failures=1",
+      "status": "BLOCKED",
+      "exit": 1,
+      "launch_failures": 1,
+      "tests_not_run": 12,
+      "extension_assertions_passed": 0,
+      "executable": "/workspace/scratch/da30286ea79c/browser-tools/full-chromium/usr/lib/chromium/chromium",
+      "reason": "Full Chromium profile singleton socket: socket() failed: Operation not permitted"
+    },
+    {
+      "command": "npm run package",
+      "status": "PASS",
+      "exit": 0
+    }
+  ],
+  "memory_browser": {
+    "sizeBytes": 524288000,
+    "seconds": 17.158,
+    "baselineRss": null,
+    "peakRss": null,
+    "rssGrowth": null,
+    "limitRssGrowth": 268435456,
+    "workerHeapBaseline": 763949,
+    "workerHeapPeak": 13991023,
+    "workerHeapGrowth": 13227074,
+    "limitWorkerHeapGrowth": 67108864,
+    "maxNetworkChunk": 65536,
+    "sha256": "2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5",
+    "note": "Real worker + OPFS + IDB. CDP samples dedicated-worker used JS heap plus ArrayBuffer backing storage every 100ms. RSS is null when process-tree counters are unavailable; it is not treated as a measured zero. Not a claim about total browser memory."
+  },
+  "memory_node": {
+    "sizeBytes": 524288000,
+    "seconds": 5.455,
+    "baselineRss": 85995520,
+    "peakRss": 161386496,
+    "rssGrowth": 75390976,
+    "peakExternal": 44628516,
+    "maxNetworkChunk": 65536,
+    "status": "completed",
+    "sha256": "2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5",
+    "limitRssGrowth": 201326592,
+    "note": "Fresh Node process; includes local fixture server, disk adapter, and incremental SHA-256. RSS sampled every 10ms. Browser engine memory is measured separately."
+  }
+}

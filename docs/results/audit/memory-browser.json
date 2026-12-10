@@ -1,0 +1,15 @@
+{
+  "sizeBytes": 524288000,
+  "seconds": 17.158,
+  "baselineRss": null,
+  "peakRss": null,
+  "rssGrowth": null,
+  "limitRssGrowth": 268435456,
+  "workerHeapBaseline": 763949,
+  "workerHeapPeak": 13991023,
+  "workerHeapGrowth": 13227074,
+  "limitWorkerHeapGrowth": 67108864,
+  "maxNetworkChunk": 65536,
+  "sha256": "2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5",
+  "note": "Real worker + OPFS + IDB. CDP samples dedicated-worker used JS heap plus ArrayBuffer backing storage every 100ms. RSS is null when process-tree counters are unavailable; it is not treated as a measured zero. Not a claim about total browser memory."
+}

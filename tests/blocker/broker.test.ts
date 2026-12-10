@@ -150,3 +150,66 @@ describe('blocker broker boundaries and recovery', () => {
     expect(fake.contentSettings.popups.clear).toHaveBeenCalledWith({ scope: 'regular' });
   });
 });
+
+it('restores remaining protection after the optional popup permission is revoked', async () => {
+  const config = defaults();
+  config.enabled = true;
+  config.popup = true;
+  config.popupSites = ['news.example'];
+  await storeConfig(config);
+  fake.permissions.contains.mockImplementation(
+    async (request?: chrome.permissions.Permissions) =>
+      !request?.permissions?.includes('contentSettings'),
+  );
+  try {
+    await restoreBlocker();
+    expect((await storeConfig()).popup).toBe(false);
+    expect((await storeConfig()).enabled).toBe(true);
+    expect(fake.declarativeNetRequest.updateDynamicRules).toHaveBeenCalled();
+    expect(fake.tabs.sendMessage).toHaveBeenCalled();
+  } finally {
+    fake.permissions.contains.mockImplementation(async () => grant);
+  }
+});
+
+it('does not require network permission for cosmetic-only protection', async () => {
+  const config = defaults();
+  config.enabled = true;
+  config.network = false;
+  fake.permissions.contains.mockImplementation(
+    async (request?: chrome.permissions.Permissions) =>
+      !request?.permissions?.includes('declarativeNetRequest'),
+  );
+  try {
+    await blockerRoute({ type: 'apply', config }, dashboard);
+    expect((await storeConfig()).enabled).toBe(true);
+    expect(fake.declarativeNetRequest.updateDynamicRules).not.toHaveBeenCalled();
+    config.network = true;
+    await storeConfig(config);
+    await restoreBlocker();
+    expect((await storeConfig()).enabled).toBe(true);
+    expect((await storeConfig()).network).toBe(false);
+  } finally {
+    fake.permissions.contains.mockImplementation(async () => grant);
+  }
+});
+
+it('reconciles persisted static and dynamic protection on worker wake', async () => {
+  const config = defaults();
+  config.enabled = true;
+  config.custom = '||ads.example^';
+  await storeConfig(config);
+  await restoreBlocker();
+  expect(fake.declarativeNetRequest.updateDynamicRules).toHaveBeenCalledWith(
+    expect.objectContaining({
+      addRules: expect.arrayContaining([
+        expect.objectContaining({
+          condition: expect.objectContaining({ urlFilter: '||ads.example^' }),
+        }),
+      ]),
+    }),
+  );
+  expect(fake.declarativeNetRequest.updateEnabledRulesets).toHaveBeenLastCalledWith({
+    enableRulesetIds: ['ads', 'trackers'],
+  });
+});

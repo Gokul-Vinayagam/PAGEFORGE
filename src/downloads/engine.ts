@@ -75,6 +75,14 @@ export class DownloadEngine {
               : 0;
           return {
             ...structuredClone(job),
+            // A live run may have computed the hash but still be flushing/committing.
+            // Handoffs must not cancel an original until execute() has fully finalized.
+            status:
+              this.active.has(job.id) && job.status === 'completed' ? 'verifying' : job.status,
+            message:
+              this.active.has(job.id) && job.status === 'completed'
+                ? 'Finalizing local staging and durable state.'
+                : job.message,
             received,
             speed,
             eta:

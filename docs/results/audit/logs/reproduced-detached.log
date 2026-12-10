@@ -1,0 +1,39 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:engine-browser
+> playwright test --config playwright.engine.config.ts --grep removed hidden
+
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:45) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:90) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/browser-engine/blocker.spec.ts:223:1 › removed hidden subtrees release references without waiting for a new insertion (5.2s)
+
+
+  1) tests/browser-engine/blocker.spec.ts:223:1 › removed hidden subtrees release references without waiting for a new insertion 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+    Call Log:
+    - Timeout 5000ms exceeded while waiting on the predicate
+
+      226 |   expect((await page.evaluate(() => window.blockerFixture.stats())).hidden).toBe(1);
+      227 |   await page.locator('#ad-banner').evaluate((element) => element.remove());
+    > 228 |   await expect.poll(async () => (await page.evaluate(() => window.blockerFixture.stats())).hidden).toBe(0);
+          |                                                                                                    ^
+      229 | });
+      230 |
+        at /workspace/scratch/da30286ea79c/pageforge/tests/browser-engine/blocker.spec.ts:228:100
+
+    Error Context: test-results/blocker-removed-hidden-sub-adcfa-waiting-for-a-new-insertion/error-context.md
+
+  1 failed
+    tests/browser-engine/blocker.spec.ts:223:1 › removed hidden subtrees release references without waiting for a new insertion 

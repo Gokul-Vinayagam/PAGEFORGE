@@ -49,7 +49,19 @@ export function initializeQueue(): Promise<void> {
     const value = await chrome.storage.session.get('pageforge.queue-session');
     if (value['pageforge.queue-session']) return;
     const saved = await withStore((store) => store.getRecord<QueueState>('queue'));
-    if (saved) await queue.restart();
+    if (saved) {
+      const policy = await readIntegration();
+      // Check the scheduled window before restart() can pump auto-resumed jobs.
+      // Later alarm reconciliation must not pause only after network requests began.
+      const now = Date.now();
+      if (
+        policy.autoResume &&
+        ((policy.stopAt !== null && policy.stopAt <= now) ||
+          (policy.startAt !== null && policy.startAt > now))
+      )
+        await queue.pauseAll();
+      else await queue.restart();
+    }
     await chrome.storage.session.set({ 'pageforge.queue-session': true });
   })().catch((error: unknown) => {
     booting = undefined;

@@ -11,6 +11,13 @@ still unverified; the explicit Phase 4 request authorized proceeding without
 silently ticking that gate. See [PLAN.md](PLAN.md) and [docs/PHASE-4.md](docs/PHASE-4.md).
 No Phase 5–8 editor, userscript, media or site modules were started.
 
+**Acceptance audit (2026-12-10): both Phase 3 and Phase 4 remain PENDING.**
+Local automated checks pass after the fixes recorded in
+[docs/ACCEPTANCE-AUDIT.md](docs/ACCEPTANCE-AUDIT.md). Full extension-capable Chromium
+startup is BLOCKED here; Edge/manual browser acceptance is NOT TESTED. Use the
+numbered cases with separate Chrome/Edge result fields in the two phase reports.
+Unit tests and browser fixtures do not accept either phase by themselves.
+
 ## What works
 
 - **Opt-in blocker, OFF by default:** build-time static advertising/tracker starter
@@ -225,7 +232,7 @@ remove any old record containing a sensitive URL. Do not mark secret URLs durabl
 `src/blocker/` contains the bounded parser, compiler, policy, separate IndexedDB store,
 worker and page controller. `src/background/blocker*.ts` serializes authorized changes
 and restores persisted rules after worker wakes. It does not create or depend on the
-download offscreen document. Download engine/queue/OPFS source files remain unchanged.
+download offscreen document. The acceptance audit fixes completion visibility in the engine and expired-stop ordering in queue startup; OPFS and transfer algorithms remain intact.
 
 Static rules are compiled from packaged original MIT-licensed source at build time.
 Custom/list rules use dynamic DNR updates; temporary exceptions use session DNR rules
@@ -248,26 +255,29 @@ cleanup is separately opt-in. These guards cannot prove arbitrary websites will 
 
 ## Permissions and privacy
 
-| Permission                               | Required or optional             | Why and latest request point                                                                                                |
-| ---------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `storage`                                | Required, existing               | Local settings, trusted session state; no sync                                                                              |
-| `activeTab`                              | Required, existing               | Toolbar gesture authorizes panel/link scan and current-tab blocker inspection/zapper                                        |
-| `scripting`                              | Required, existing               | Existing page tools plus opt-in, registered isolated cosmetic script                                                        |
-| `offscreen`                              | Required, existing               | Dedicated OPFS worker host using `WORKERS`                                                                                  |
-| `downloads`                              | Optional, existing; expanded use | Browser save/fallback or enabling interception; observe/cancel eligible originals, show saved output                        |
-| `webRequest`                             | Optional, existing               | Requested when enabling interception; nonblocking method evidence only, no headers/body capture                             |
-| `contextMenus`                           | Optional, existing               | Requested when enabling Download with PageForge                                                                             |
-| `alarms`                                 | Optional, existing               | Download schedule/retries as before; additionally five-minute blocker pauses for automatic restoration                      |
-| `downloads.open`                         | Optional, existing               | Requested by Enable file opening; a separate Open file gesture invokes the OS                                               |
-| `declarativeNetRequest`                  | **New, optional**                | Save enabled blocker; declarative block/allow and native badge, without reading request bodies or requiring all-host access |
-| `contentSettings`                        | **New, optional**                | Save enabled popup protection; only native popup settings on explicitly listed hosts                                        |
-| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads as before; additionally chosen list fetches and explicitly enabled cosmetic sites (DNS grants include subdomains) |
+| Permission                               | Required or optional             | Why and latest request point                                                                                                           |
+| ---------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                                | Required, existing               | Local settings, trusted session state; no sync                                                                                         |
+| `activeTab`                              | Required, existing               | Toolbar gesture authorizes panel/link scan and current-tab blocker inspection/zapper                                                   |
+| `scripting`                              | Required, existing               | Existing page tools plus opt-in, registered isolated cosmetic script                                                                   |
+| `offscreen`                              | Required, existing               | Dedicated OPFS worker host using `WORKERS`                                                                                             |
+| `downloads`                              | Optional, existing; expanded use | Browser save/fallback or enabling interception; observe/cancel eligible originals, show saved output                                   |
+| `webRequest`                             | Optional, existing               | Requested when enabling interception; nonblocking method evidence only, no headers/body capture                                        |
+| `contextMenus`                           | Optional, existing               | Requested when enabling Download with PageForge                                                                                        |
+| `alarms`                                 | Optional, existing               | Download schedule/retries as before; additionally five-minute blocker pauses for automatic restoration                                 |
+| `downloads.open`                         | Optional, existing               | Requested by Enable file opening; a separate Open file gesture invokes the OS                                                          |
+| `declarativeNetRequest`                  | **New, optional**                | Save enabled network protection; declarative block/allow and native badge, without reading request bodies or requiring all-host access |
+| `contentSettings`                        | **New, optional**                | Save enabled popup protection; only native popup settings on explicitly listed hosts                                                   |
+| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads as before; additionally chosen list fetches and explicitly enabled cosmetic sites (DNS grants include subdomains)            |
 
 Chrome host grants cover all paths and ports of the scheme/hostname. No host is
 granted at install; automatic cosmetic injection occurs only after separately enabling it for selected sites. The broker
 rechecks grants and never-touch policy before starting queued work. Revocation or
 never-touch changes pause queue work, but cannot recall bytes already in flight.
 Optional permissions may be revoked in the browser's extension settings.
+Cosmetic-only protection does not request DNR. Revoking a blocker feature's optional
+permission disables that feature during reconciliation without blocking restoration
+of the remaining authorized protection.
 
 No `cookies`, `tabs`, `unlimitedStorage`, native messaging, or blocking webRequest
 permission is requested. The panel and explicit scan use existing activeTab access.

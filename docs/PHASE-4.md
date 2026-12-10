@@ -3,7 +3,15 @@
 Implementation started 2026-12-10. Phase 4 only. Phase 3 baseline is commit
 `596c26d`; its manual acceptance remains unverified, not silently ticked. The user's
 explicit Phase 4 instruction authorizes proceeding. Earlier delivery reports stay
-historical. Download engine, queue and offscreen source files were preserved unchanged.
+historical. Download engine, queue and offscreen source files were preserved unchanged in the initial Phase 4 delivery. The subsequent acceptance audit fixes engine completion visibility and queue startup ordering.
+
+## Acceptance audit — 2026-12-10
+
+**PENDING — USER ACTION REQUIRED.** Full extension-capable Chromium launch is
+**BLOCKED** here before assertions by the profile-singleton socket restriction.
+No personal Chrome or Edge result is inferred. The earlier delivery results below
+are historical; current results and fixes are in [ACCEPTANCE-AUDIT.md](ACCEPTANCE-AUDIT.md).
+Phase 5 remains unauthorized.
 
 ## Inspection and baseline
 
@@ -65,8 +73,9 @@ Selected external lists need previewed unsupported-rule and quota diagnostics.
 
 ## Features delivered and architecture decisions
 
-The implementation is additive: `src/downloads/`, `src/integration/` and
-`src/offscreen/` have no Phase 4 source changes. The blocker has a separate broker,
+The initial Phase 4 implementation was additive: `src/downloads/`, `src/integration/` and
+`src/offscreen/` had no Phase 4 source changes. The subsequent audit includes the small
+download completion/startup fixes listed in ACCEPTANCE-AUDIT.md. The blocker has a separate broker,
 message namespace and IndexedDB database. It shares existing themes, never-touch
 policy, optional host grants and alarms; it never starts the download worker.
 
@@ -124,16 +133,28 @@ reconstructed. PageForge-initiated transfers/list fetches are deliberately exemp
 
 ## Supported filter subset and limits
 
-| Input                                                                                                                     | Support                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `!` comments, `[Adblock Plus 2.0]`, blank lines                                                                           | Ignored and counted                                                               |
-| `                                                                                                                         |                                                                                   | ads.example^`, `      |                         | ads.example/path*` | Specific anchored host filters |
-| `@@                                                                                                                       |                                                                                   | ads.example/allowed*` | Network allow exception |
-| `$script,image,stylesheet,xmlhttprequest,subdocument,font,media,ping,websocket,other,document`                            | Resource mapping; negated types supported; default excludes main-frame navigation |
-| `$third-party`, `$~third-party`, `$domain=a.example\|~b.example`, `$match-case`                                           | Tested party/domain/case constraints; duplicate party/domain constraints rejected |
-| `example.com##.advertisement`, `##[data-ad-slot]`, `example.com#@#.advertisement`                                         | Scoped/generic cosmetic selectors and exceptions                                  |
-| IDs, stable classes, selected exact attributes, descendant/child combinations                                             | Restricted CSS grammar, up to four parts, 256 characters                          |
-| Regex network rules, unanchored generic substrings, scriptlets, procedural selectors, redirect/removeparam/header options | Rejected with line numbers; never silently treated as supported                   |
+Supported examples (shown outside a Markdown table so ABP pipes remain literal):
+
+```text
+! comment
+[Adblock Plus 2.0]
+||ads.example^
+||ads.example/path*
+@@||ads.example/allowed*
+||ads.example^$script,image,third-party,domain=news.example|~safe.news.example
+||ads.example^$xmlhttprequest,~third-party,match-case
+news.example##.advertisement
+news.example#@#.advertisement
+##[data-ad-slot]
+```
+
+Supported resource names: script, image, stylesheet, xmlhttprequest, subdocument,
+font, media, ping, websocket, other, document. Negated types are supported; default
+excludes main-frame navigation. Duplicate party/domain constraints are rejected.
+CSS is restricted to IDs, stable classes and selected exact attributes with up to
+four descendant/child parts, 256 characters. Regex/unanchored network rules,
+scriptlets, procedural selectors, redirect/removeparam/header options are rejected
+with line numbers, never silently treated as supported.
 
 Limits: 2 MiB fetched list/text; 100,000 lines; 1,024 characters per line; 512-character
 network patterns; at most 12 lists / 8 MiB aggregate stored list text; 100,000 custom-rule
@@ -169,7 +190,7 @@ blindly overwritten. Form/main guards and match caps reduce mistakes, not elimin
 
 | Permission                      | Change / request point                       | Purpose                                                                                  |
 | ------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `declarativeNetRequest`         | New, optional; Save enabled protection       | Local block/allow rules and native badge without capturing request content               |
+| `declarativeNetRequest`         | Optional; Save enabled network protection    | Local block/allow rules and native badge without capturing request content               |
 | `contentSettings`               | New, optional; Save enabled popup protection | Only popup policy for explicitly listed exact hosts                                      |
 | Existing optional HTTP(S) hosts | Cosmetic site Save or explicit list Fetch    | Selected DNS sites/subdomains, or separately opted-in all sites; chosen public list host |
 | Existing `activeTab`            | Toolbar invocation                           | Current-tab diagnostics and explicit zapper/undo requests                                |
@@ -209,7 +230,7 @@ policy, installer, store, fetcher and page controller/cosmetics/selector/zapper)
 Updated: manifest/version/lock, Vite and build inputs, Vitest include, background message
 routing, shared UI navigation/popup/options copy/styles, manifest/UI/extension tests,
 README and PLAN. The existing CI commands automatically include the new suites; no
-hosted CI run was performed. Download source and historical Phase 1–3 reports are unchanged.
+hosted CI run was performed. At the original Phase 4 delivery, download source and Phase 1–3 reports were unchanged. This audit updates Phase 3 acceptance instructions.
 
 ## Exact commands
 
@@ -242,7 +263,7 @@ Visit `http://127.0.0.1:5175/tests/fixtures/blocker-manual.html` (no auto-hiding
 harness on this page). Download fixtures remain at `http://127.0.0.1:4180/fixture-page`.
 These loopback development servers are not an application-server dependency.
 
-## Automated results
+## Original Phase 4 delivery results — historical
 
 Run on 2026-12-10; local fixtures only. Final command results:
 
@@ -277,68 +298,319 @@ bounded work and local behavior, not all websites or real browser back/forward c
 Desktop and narrow dark-theme dashboard screenshots were inspected; no horizontal
 layout overflow was observed. Historical Phase 1–3 reports remain unchanged.
 
-## Manual Chrome checklist — not run here
+## Numbered Chrome and Edge acceptance procedure
 
-Record Chrome version, OS and each result in a disposable profile.
+Run every case below twice, once in a disposable **Chrome** profile and once in a
+separate disposable **Edge** profile. The actual-result fields intentionally start
+NOT TESTED; automated mocks/DOM harnesses are not results of these manual steps.
+Record browser version, OS, time, observed result/error and PASS/FAIL/BLOCKED for each.
+Use only generated fixture files; they are not valid ZIP/media files despite their names.
 
-- [ ] Load extracted extension/dist, version 0.4.0; no errors, blocker off, static sets disabled,
-      no HTTP(S) extension requests on opening dashboard, downloads unchanged.
-- [ ] Enable global/network protection, save, approve only DNR. Check enabled static sets and
-      real badge behavior. Network activation must not require all-sites content access.
-- [ ] Add `127.0.0.1` as a Cosmetic site, save/grant/reload the manual fixture. Ad container
-      hides; legitimate main article and password form remain visible; password stays untouched.
-- [ ] Insert late ad; change SPA route; navigate away/back. Verify one controller, no duplicated
-      panels, reversible hiding. Disable cosmetics and check restoration/cleanup.
-- [ ] Enable promotional overlays, reload, click Lock scroll. The fixed overlay hides and
-      scrolling restores. Undo page hiding restores the previous styles. Consent hiding must
-      never click Accept/Reject; it is disabled by default.
-- [ ] Open Element Zapper from the real toolbar. Select a sponsored card; verify two matches,
-      Preview, Hide permanently, reload, then remove that rule or Undo immediately in the picker.
-      Try Hide once, Block similar and Escape. Broad/hashed/form/root selections must be refused
-      or restricted; match counts must reflect actual elements.
-- [ ] Add custom `||127.0.0.1/tests/fixtures/pixel.svg*$image`, validate/save, then click Request
-      tracking-pixel fixture. Compare blocked behavior with protection off and a site exception.
-      Inspect blocked matches from the toolbar; dashboard shows rule IDs, never URL/history logs.
-- [ ] Test domain blocklist on disposable local hosts and a `$document` rule; allowlist/never-touch
-      must take precedence after reload. Do not test blocking on a live payment transaction.
-- [ ] Add invalid custom `##body` and `$redirect` rules; no unsafe update should be installed.
-      Import a chosen small list with mixed supported/unsupported syntax; inspect rejected lines,
-      explicitly stage supported entries, save, toggle, update, search and remove the list.
-- [ ] Exceed dynamic/cosmetic/text quota: previous protection remains usable; error is clear.
-      A list fetch must happen only when clicked, omit credentials, and reject redirected/HTML/
-      oversized responses. Merely enabling a stored list must not fetch it.
-- [ ] Set `127.0.0.1` under Popup protected sites; enable popup control and approve its permission.
-      Test Open test popup and a native setting inspection. Add a popup-only exception, confirm
-      PageForge removes its override (the browser may still block). Never-touch sites receive no override.
-- [ ] Pause fixture host for five minutes; reload and verify network/cosmetics/native override
-      pauses. Leave browser running; wait for restoration, then reload. Test Resume now and
-      browser restart; session pauses must not persist forever. Device sleep may delay alarms.
-- [ ] Revoke cosmetic host permission and verify existing hiding is restored and new injection
-      stops. Re-enable only intentionally. Check never-touch changes on an already open page.
-- [ ] Export configuration, reset, import: imports stage disabled and make no network request;
-      review/enable/save explicitly. Reset must not erase OPFS, queue, settings or downloaded files.
-- [ ] Repeat Phase 3 interception OFF/ON, protected fallback, 50-URL preview, queue restart and
-      download scheduling. Repeat 500 MiB, pause/resume/changed ETag/hash/export with blocker on.
-      PageForge-origin downloads must not match its own blocking rules.
-- [ ] Run all commands above, including full extension E2E. Check keyboard navigation, labels,
-      200% zoom and light/dark themes. Record any actual news-site test separately; no coverage
-      conclusion follows from the local fixtures alone.
+1. Build from the audited source: `npm ci`, `npm run check`, `npm run package`.
+2. In terminal A run `npm run fixtures:range`. Leave it running on port 4180.
+3. In terminal B run `npm run dev -- --port 5175 --strictPort`. Leave it running.
+   Do not run the automated browser-engine suite while terminal A occupies port 4180;
+   that suite owns its own Range fixture server.
+4. Chrome: open `chrome://extensions`, enable Developer mode, Load unpacked → `dist`.
+   Edge: open `edge://extensions`, enable Developer mode, Load unpacked → the same
+   `dist` folder in the separate profile. Record version 0.4.0 and any extension errors.
+   On updates click Reload on the extension card and reload extension/site tabs.
+5. Pin PageForge and use its **real toolbar popup** for activeTab tests. Opening
+   `popup.html` in a normal tab does not grant activeTab. Open Downloads and Blocker
+   using their navigation links. Keep the browser's Downloads page available
+   (`chrome://downloads` or `edge://downloads`).
+6. Fixture aliases in the cases: **D** = `http://127.0.0.1:4180`; **B** =
+   `http://127.0.0.1:5175/tests/fixtures/blocker-manual.html`. Replace `D` in URLs with
+   the full origin, not the literal letter. Reload B after changing protection.
+7. Use a disposable profile for crashes/restarts. Close all its windows and disable
+   that profile's background-app setting for a complete browser exit; verify no
+   processes for that profile remain. Never kill an unrelated working profile.
+   A browser exit can independently interrupt its own downloads. For service-worker
+   sleep tests close DevTools (it keeps workers alive), wait at least 45 seconds,
+   then reopen the toolbar. Use the extension card's Inspect service worker link only
+   for the explicitly listed diagnostic commands, then close that inspector.
 
-## Manual Edge checklist — not run here
+To read state without changing it, the **extension service-worker DevTools console**
+can run `await chrome.permissions.getAll()` and `await chrome.alarms.getAll()`.
+The manager's DevTools → Application → IndexedDB → `pageforge-downloads-v1` → `jobs`
+shows persisted segment maps; OPFS files are under `pageforge-downloads/<job-id>.part`.
+Do not paste real account URLs or secrets into these fixtures or reports.
 
-Use a separate Edge profile; record Edge version/OS. Do not infer Edge results from Chrome.
+### P4-01. Defaults, native network permission and global switch
 
-- [ ] Load unpacked, version/error/permission checks; default-off and no unsolicited requests.
-- [ ] Repeat Chrome checklist network/pixel/blocklist/allowlist/never-touch/quota/list cases.
-- [ ] Repeat cosmetic forms, late insertion, SPA/back navigation, consent/scroll and undo cases.
-- [ ] Repeat zapper hover/preview/match count/permanent/similar/one-time/Escape cases.
-- [ ] Verify native popup settings and exceptions, including enterprise-policy restrictions.
-- [ ] Verify current-tab rule inspection/native badge and honest unavailable/error messages.
-- [ ] Verify five-minute pause, sleep/restart restoration, revoked host grants and no reinjection.
-- [ ] Verify configuration export/reset/import and responsive light/dark/keyboard/zoom UI.
-- [ ] Repeat all Phase 3 download integration checks and Phase 2 large-file/recovery/export cases.
-- [ ] Run extension automation with a compatible installed Edge/Chromium path where supported;
-      record unsupported automation separately from manual behavior.
+**Preconditions:** Fresh profile or Reset blocker; Downloads already checked.
+
+**Action:** Open Blocker; leave all options unchanged, inspect network activity. Enable Global protection and Save; decline prompt once, then approve. In worker console inspect getEnabledRulesets()/getDynamicRules() under chrome.declarativeNetRequest. Disable Global and save.
+
+**Expected:** No initial list requests/rules enabled. Decline leaves previous settings. Approved network protection installs ads/trackers and safety rules, without all-sites read access. Global OFF removes its static/dynamic blocks and page hiding; completed downloads remain.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-02. Static starters and tracker switch
+
+**Preconditions:** Global/network ON; Rules & bundled sets expanded.
+
+**Action:** Uncheck Advertising starter, Save, inspect enabled rule IDs. Re-enable; turn Tracker protection OFF/ON and save; independently toggle Analytics / tracking starter.
+
+**Expected:** ads and trackers are enabled only under their respective switches. Bundles contain 12 and 11 network rules. This confirms installed sets, not real-world coverage; no full EasyList claim.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-03. Dynamic pixel blocking and block counters
+
+**Preconditions:** B active. Global/network ON. Rules & bundled sets open.
+
+**Action:** Enter ||127.0.0.1/tests/fixtures/pixel.svg*$image as Custom rules, Validate & diagnose, Save. On B click Request tracking-pixel fixture. Invoke real toolbar → Inspect blocked matches, then dashboard → Refresh diagnostics.
+
+**Expected:** Pixel fails while matching rule is on; with network OFF it loads. Snapshot contains actual block rule IDs/timestamps, not URLs or a lifetime count; API failure is visible. Native badge is browser action count. Reload between comparisons.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-04. Allowlist, blocklist and never-touch precedence
+
+**Preconditions:** Global/network ON; disposable loopback fixtures only.
+
+**Action:** Add 127.0.0.1 to Blocked domains and Save; try navigating to D/fixture-page. Add same domain to Allowlisted domains, Save/reload. Remove allowlist, add it under Settings → Never-touch domains, save/reload. Remove all test exceptions after.
+
+**Expected:** Blocklist can block navigation; allowlist/never-touch override it, with conflict diagnosis. Page tools/cosmetics refuse never-touch. Previously blocked requests need reload; do not test on a live payment flow.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-05. Feature-specific per-site exceptions
+
+**Preconditions:** Pixel rule active, B cosmetic host granted, popup host set in later case.
+
+**Action:** In Sites, exceptions & troubleshooting enter 127.0.0.1, choose Network only exception, Allow this site / feature, Save/reload. Repeat for Cosmetics only and Popups only, removing prior exception between cases.
+
+**Expected:** Only chosen feature receives exception. Per-site All protection disables all three. Other features retain their settings; exceptions reveal native popup policy rather than forcing Allow.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-06. Permission-limited cosmetics
+
+**Preconditions:** Global ON; network may be OFF. No loopback cosmetic grant.
+
+**Action:** Add 127.0.0.1 to Cosmetic sites, Save, decline host prompt; inspect B. Repeat approving, reload B. In a fresh profile repeat with Network blocking OFF.
+
+**Expected:** Decline causes no injection/hiding. Approval hides #ad-banner while main article/form remain visible. Cosmetic-only protection requires selected host access, not DNR permission. Broad all-sites access is requested only when its explicit checkbox is selected.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-07. Late DOM, SPA and clean undo
+
+**Preconditions:** B granted; cosmetics ON; no custom pixel-related exception needed.
+
+**Action:** Click Insert late ad, then Change SPA route. Invoke toolbar Undo page hiding; insert another late ad. Reload, navigate away/back and repeat Undo. Disable cosmetics and save.
+
+**Expected:** Late ads hide; route change reauthorizes/reapplies once. Undo restores styles and stops automatic hiding until reload/settings refresh/SPA. No duplicate controller/panel; disable restores existing styles. Remove a hidden fixture node and inspect diagnostics: hidden count drops without needing another insertion. Real back/forward caching is observed separately from simulated lifecycle tests.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-08. Forms, editable roots and recycled ads — audit regression
+
+**Preconditions:** B granted, ad banner hidden by cosmetics.
+
+**Action:** In B DevTools append a form/input into #ad-banner: const f=document.createElement("form"); f.append(document.createElement("input")); document.querySelector("#ad-banner").append(f). Add divs with class advertisement and contenteditable="" or role="main". Wait 300 ms.
+
+**Expected:** Container becomes visible when form arrives; editable and role-main roots stay visible. Form values are not read. This conservative guard is not proof every site login/payment control is recognized.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-09. Data attributes and site-owned styles — audit regression
+
+**Preconditions:** B granted. Custom rule 127.0.0.1##[data-ad-slot] saved.
+
+**Action:** In B console create a div with id audit-dynamic and text Fixture; append it, wait 300 ms; set data-ad-slot=fixture, wait for hide. Then set its style.display="grid" and remove data-ad-slot. Invoke Undo.
+
+**Expected:** Data attribute change triggers hiding; after removal it becomes visible with site-owned display:grid preserved. No PageForge overwrite of a newer site style.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-10. Promotional and cookie overlays
+
+**Preconditions:** B granted; Promotional overlays and Cookie-consent overlays initially OFF.
+
+**Action:** Enable Promotional overlays/Save/reload; click Lock scroll for overlay test. Inspect overflow then Undo page hiding. Separately add a div class cookie-consent-overlay and fixed positioning with text Fixture; enable Cookie-consent overlays and reload/recreate it.
+
+**Expected:** Fixed promotional overlay hides and locked scrolling restores where safe; Undo restores owned prior styles. Cookie overlay hides only when explicitly enabled; no Accept/Reject click or consent value changes. Protected/live-dialog guards can intentionally leave overlays visible.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-11. Zapper hover, once and Escape
+
+**Preconditions:** B granted, cosmetics ON; sponsored cards visible (remove any prior sponsored rule).
+
+**Action:** Toolbar → Element Zapper; close toolbar, hover first sponsored card, click; observe match count. Click Hide once, Undo, then Escape.
+
+**Expected:** Clear highlight; count reflects selector. Hide once affects selected card only and creates no durable rule. Undo restores it; Escape removes controls/listeners without changing page form values.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-12. Zapper permanent, similar and durable undo
+
+**Preconditions:** Same fixture, no sponsored rule.
+
+**Action:** Select sponsored card; Hide permanently must initially be disabled. Click Block similar elements, inspect 2 matches, Preview hide, Hide permanently. Immediately click Undo and reload; repeat save and reload without undo, then remove the exact saved line in Custom rules.
+
+**Expected:** Preview shows both cards; save adds hostname-scoped selector; immediate Undo removes saved rule and restores page. Saved rule survives reload until removed. Broad/no stable/form/root selections refuse permanent save or hiding as described.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-13. Paste, rejected syntax, staging and list search
+
+**Preconditions:** Filter list manager open, no list enabled from this test.
+
+**Action:** Paste contents of tests/fixtures/blocker-list.txt; Validate list. Name Audit fixture, choose custom, Stage supported rules (skip rejected lines); inspect B BEFORE saving, then Save. Search Audit; toggle list off/on and save; Review/update, change text and restage; remove and save.
+
+**Expected:** 3 network + 1 cosmetic supported, 2 rejected lines with reasons. Staging alone changes no installed rules. Save activates only accepted subset; version/hash changes on restaging; search/toggle/remove work. No remote code or scriptlets accepted.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-14. Explicit URL fetch and failure paths
+
+**Preconditions:** Loopback user-selected list source; no fetch until click.
+
+**Action:** Enter http://127.0.0.1:5175/tests/fixtures/blocker-list.txt; click Fetch selected list for review, decline then approve host grant in fresh profile. Try http://127.0.0.1:4180/redirect and /downloads/login.zip and /oversized-list. Try a URL containing ?token=fixture.
+
+**Expected:** Fetch is explicit, credential/referrer-free and capped at 2 MiB; redirect/HTML/oversize/query input fails visibly. Merely enabling or reopening a stored list makes no fetch. Supported/rejected preview precedes Stage/Save.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-15. Invalid custom rules, quotas and rollback
+
+**Preconditions:** Known working pixel rule; export it first.
+
+**Action:** Try ##body and ||ads.example^$redirect=noop.js in Custom rules; Save. Then paste 5,001 unique rules generated by Array.from({length:5001},(_,i)=>"||q"+i+".example^").join("\n") into a list, Validate/Stage/Save. Separately use 201 unique cosmetic rules ##.fixture-N.
+
+**Expected:** Custom invalid rules refuse save. Dynamic total >5,000 or enabled cosmetic >200 fails without truncating/replacing working protection; visible error. The public UI cannot force shared native quota exhaustion; mocked rollback tests cover it, real API failure remains unverified unless observed.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-16. Config import/export and malformed data
+
+**Preconditions:** Export current configuration through dashboard to JSON.
+
+**Action:** Reset blocker; import exported file, inspect switches before Save. Try a copy with version:99, a nonboolean enabled, duplicate list IDs, and a file >20 MiB (generated locally). Restore original file, enable deliberately and save.
+
+**Expected:** Reset affects only blocker; host grants/downloads remain. Import stages OFF, makes no fetch/grant and applies only on Save. Malformed/oversize import rejects with error; accepted export preserves rules/list metadata, not request activity.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-17. Native popup policy and revocation — audit regression
+
+**Preconditions:** B active; Popup protected sites contains 127.0.0.1; popup switch initially OFF.
+
+**Action:** Enable popup protection, Save/approve contentSettings. On B click Open test popup. In worker console read await chrome.contentSettings.popups.get({primaryUrl:"http://127.0.0.1:5175"}). Add popup exception and repeat. Remove contentSettings via browser permission controls or extension worker console await chrome.permissions.remove({permissions:["contentSettings"]}).
+
+**Expected:** Setting reports block while enabled. User-gesture popup behavior may vary; record actual opening separately. Exception restores browser policy. Revocation turns popup feature off while DNR/cosmetic restoration still works; never-touch sites get no override. No window.open patching.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-18. Temporary pause, expiry and restart
+
+**Preconditions:** Pixel rule/cosmetics active for B; all persistent exceptions removed.
+
+**Action:** Enter 127.0.0.1 → Troubleshoot: pause 5 minutes; approve alarms. Reload B, test pixel/cosmetics. Leave browser running five minutes, reload; repeat with Resume now. Repeat pause then full browser restart.
+
+**Expected:** Network/cosmetics/native popup override pause together. Expiry/Resume now restores protection; session pause does not persist indefinitely after restart. Device sleep can delay alarms. No automatic filter-list download.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-19. Host/DNR revocation and never-touch updates
+
+**Preconditions:** B cosmetic grant active and hidden ads; network protection ON.
+
+**Action:** Revoke loopback site access, then reopen toolbar/refresh settings; reload B. Regrant intentionally. Add 127.0.0.1 to never-touch while B is open; Save. Separately revoke declarativeNetRequest using worker console chrome.permissions.remove({permissions:["declarativeNetRequest"]}).
+
+**Expected:** Existing page hiding restores and later injection is denied after host removal/never-touch refresh. DNR revocation disables network protection without requesting it again or disabling otherwise-authorized cosmetics. Re-enable only through explicit Save prompt.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-20. Worker wake, reload and browser restart
+
+**Preconditions:** Persist pixel rule, list toggles, site exception and cosmetics. No temporary pause.
+
+**Action:** Close service-worker inspector and wait >=45 seconds; invoke toolbar, request pixel. Reload extension, reload B; fully exit/restart browser and repeat. Inspect static/dynamic/session rules and registered scripts via worker console.
+
+**Expected:** Persisted rule classes and authorized scripts reconcile after wake/reload; temporary session rules clear or expire. No duplicate observers, lists/refetches or loss of download settings. A brief under-blocking window during cross-class reconciliation is documented, not claimed impossible.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-21. Long page and observer work limits
+
+**Preconditions:** B granted; remove permanent zapper rules; Custom rule 127.0.0.1##.ordinary-row.
+
+**Action:** In B console append 20,000 divs of class ordinary-row using a DocumentFragment. Use toolbar Page diagnostics, then Undo. Insert a burst of 500 elements afterward.
+
+**Expected:** Broad >100-match subtree is guarded; page remains usable; diagnostics report guard/work-cap rather than invented success. Undo disconnects cosmetics. Native selector queries are not a hard 16 ms CPU guarantee; record any freeze/heap growth.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-22. Privacy, coexistence and UI regression
+
+**Preconditions:** Clean profile or recorded config; Phase 3 fixture downloads available.
+
+**Action:** Open all extension pages idle and inspect Network. Export config and inspect session snapshot after toolbar matches. Use keyboard navigation, dark/light theme, 390px narrow window and 200% zoom. Repeat P3-09, P3-16, P3-17 and P3-24 with protection enabled.
+
+**Expected:** No telemetry/remote JS/automatic list traffic; snapshots have IDs/timestamps only, exports no history. UI labels and focus usable; no horizontal overflow. Download originals preserved, 500 MiB/export works and own-origin engine requests remain exempt.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
+
+### P4-23. Party, resource and domain constraints
+
+**Preconditions:** Global/network ON; no allowlist/never-touch/site exception for loopback. No other pixel-blocking list/rule enabled.
+
+**Action:** Save custom `||127.0.0.1/tests/fixtures/pixel.svg*$image,third-party`. On B click Request tracking-pixel fixture. Open `http://localhost:5175/tests/fixtures/blocker-manual.html`; in its DevTools console run `const i = new Image(); i.src = 'http://127.0.0.1:5175/tests/fixtures/pixel.svg'; document.body.append(i);` and inspect Network. Change the rule to `||127.0.0.1/tests/fixtures/pixel.svg*$image,domain=127.0.0.1`, reload both pages and repeat. Finally use `$script` instead of `$image` and repeat the image requests.
+
+**Expected:** Third-party rule permits the same-site B request and blocks the localhost-initiated cross-site image. Domain-constrained rule blocks only the 127.0.0.1-initiated request. Script-only rule does not block image requests. These are local DNR behavior checks, not third-party site effectiveness evidence.
+
+**Actual Chrome:** NOT TESTED — user execution required; observed result: ______.
+
+**Actual Edge:** NOT TESTED — user execution required; observed result: ______.
 
 ## Known limits and remaining acceptance
 

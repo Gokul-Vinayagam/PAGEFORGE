@@ -26,10 +26,14 @@ export function protectedElement(element: Element): boolean {
     ['HTML', 'BODY', 'MAIN', 'FORM', 'INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(
       element.tagName,
     ) ||
-    Boolean(element.closest('form,main[data-essential],pageforge-blocker-ui')) ||
+    Boolean(
+      element.closest(
+        'form,main[data-essential],pageforge-blocker-ui,[role="main"],[contenteditable]:not([contenteditable="false"])',
+      ),
+    ) ||
     Boolean(
       element.querySelector(
-        'main,[role="main"],input,textarea,select,form,[contenteditable="true"]',
+        'main,[role="main"],input,textarea,select,form,[contenteditable]:not([contenteditable="false"])',
       ),
     )
   );
