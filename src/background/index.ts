@@ -1,4 +1,5 @@
 import './integration';
+import './blocker';
 import { queue, initializeQueue } from './queue';
 import { routeDownload, pauseEngineIfPresent } from './downloads';
 import { isRecord, SETTINGS_KEY } from '../shared/settings';
@@ -26,7 +27,7 @@ chrome.runtime.onMessage.addListener(
   (raw: unknown, sender, sendResponse: (reply: Reply) => void) => {
     if (
       isRecord(raw) &&
-      ['downloads', 'offscreen-downloads', 'integration-event', 'integration'].includes(
+      ['downloads', 'offscreen-downloads', 'integration-event', 'integration', 'blocker'].includes(
         String(raw.target),
       )
     )

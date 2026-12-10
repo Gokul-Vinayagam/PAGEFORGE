@@ -6,7 +6,7 @@ test('preview is honest and all UI entry points render without errors', async ({
   await page.goto('/popup.html');
   await expect(page.getByText(/Design preview · Load dist/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open page panel' })).toBeDisabled();
-  await expect(page.getByText('Phase 04 · Planned')).toBeVisible();
+  await expect(page.getByText('Phase 04 · Available')).toBeVisible();
   await page.goto('/options.html');
   await expect(page.getByLabel('Never-touch domains')).toHaveValue(/paypal\.com/u);
   await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled();
@@ -59,5 +59,34 @@ test('batch preview expands 50 URLs, enforces bounds, and integration defaults o
   await page.getByRole('button', { name: 'Preview batch' }).click();
   await expect(page.getByRole('alert')).toContainText('at most 200');
   await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('blocker dashboard stages validated imports, stays off and fits mobile/dark theme', async ({
+  page,
+}) => {
+  await page.goto('/blocker.html');
+  await expect(page.getByRole('heading', { name: 'Less noise. More control.' })).toBeVisible();
+  await expect(page.getByLabel('Global protection')).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Save protection' })).toBeDisabled();
+  await page.getByText('Rules & bundled sets', { exact: true }).click();
+  await page
+    .getByRole('textbox', { name: 'Custom rules', exact: true })
+    .fill('||ads.example^$script\n##.advertisement');
+  await page.getByRole('button', { name: 'Validate & diagnose' }).click();
+  await expect(page.getByRole('status')).toContainText('1 network and 1 cosmetic');
+  await page.getByRole('textbox', { name: 'Custom rules', exact: true }).fill('##body');
+  await page.getByRole('button', { name: 'Validate & diagnose' }).click();
+  await expect(page.locator('.blocker-diagnostics')).toContainText('Line 1');
+  await page.getByText('Filter list manager', { exact: true }).click();
+  await page
+    .getByLabel('Filter list text', { exact: true })
+    .fill('||analytics.example^$third-party\n||ads.example^$redirect=noop.js');
+  await page.getByRole('button', { name: 'Validate list', exact: true }).click();
+  await expect(
+    page.getByText('1 network · 0 cosmetic · 1 rejected · 0 comments/duplicates'),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

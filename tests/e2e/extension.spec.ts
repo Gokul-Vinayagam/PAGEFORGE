@@ -42,6 +42,8 @@ test.beforeEach(async () => {
     'webRequest',
     'contextMenus',
     'alarms',
+    'declarativeNetRequest',
+    'contentSettings',
   ];
   manifest.optional_permissions = ['downloads.open'];
   await writeFile(join(extension, 'manifest.json'), JSON.stringify(manifest));
@@ -337,4 +339,70 @@ test('explicit popup scan previews and filters page links without automatically 
   await manager.getByRole('button', { name: 'Filter grabbed links' }).click();
   await expect(manager.getByText('50 URLs in preview · 50 selected (maximum 200)')).toBeVisible();
   await expect(manager.getByRole('article')).toHaveCount(0);
+});
+
+test('DNR blocks page requests, honors allowlist and keeps extension-origin downloads working', async () => {
+  const dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await dashboard.getByLabel('Global protection').check();
+  await dashboard.getByText('Rules & bundled sets', { exact: true }).click();
+  await dashboard
+    .getByRole('textbox', { name: 'Custom rules', exact: true })
+    .fill('||127.0.0.1/file*$xmlhttprequest');
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  const fixture = await context.newPage();
+  await fixture.goto('http://127.0.0.1:4180/fixture-page');
+  expect(
+    await fixture.evaluate(async () => {
+      try {
+        await fetch('/file?size=10');
+        return false;
+      } catch {
+        return true;
+      }
+    }),
+  ).toBe(true);
+  const extensionFetch = await dashboard.evaluate(async () => {
+    const response = await fetch('http://127.0.0.1:4180/file?size=10');
+    return response.status;
+  });
+  expect(extensionFetch).toBe(200);
+  await dashboard.getByText('Sites, exceptions & troubleshooting', { exact: true }).click();
+  await dashboard.getByLabel('Allowlisted domains', { exact: true }).fill('127.0.0.1');
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  await fixture.reload();
+  expect(
+    await fixture.evaluate(async () => {
+      try {
+        return (await fetch('/file?size=10')).status;
+      } catch {
+        return 0;
+      }
+    }),
+  ).toBe(200);
+});
+
+test('cosmetic registration and disabled protection do not change download settings', async () => {
+  const dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await dashboard.getByLabel('Global protection').check();
+  await dashboard.getByText('Sites, exceptions & troubleshooting', { exact: true }).click();
+  await dashboard.getByLabel('Cosmetic sites', { exact: true }).fill('127.0.0.1');
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  const registered = await worker.evaluate(async () =>
+    chrome.scripting.getRegisteredContentScripts(),
+  );
+  expect(registered.some((s) => s.id === 'pageforge-blocker')).toBe(true);
+  await dashboard.getByLabel('Global protection').uncheck();
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  expect(
+    await worker.evaluate(async () => chrome.declarativeNetRequest.getEnabledRulesets()),
+  ).toEqual([]);
+  await dashboard.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await dashboard.getByText('Download integration & queue settings', { exact: true }).click();
+  await expect(dashboard.getByLabel('Intercept eligible downloads')).not.toBeChecked();
 });

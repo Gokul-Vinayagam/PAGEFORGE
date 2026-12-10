@@ -17,7 +17,7 @@ export function Brand(): ReactNode {
 export function PhaseTag(): ReactNode {
   return (
     <span className="tag">
-      PHASE 03 <span aria-hidden="true">/</span> DOWNLOADS
+      PHASE 04 <span aria-hidden="true">/</span> LOCAL TOOLKIT
     </span>
   );
 }
@@ -56,6 +56,10 @@ export function PageLayout({
             <Icon name="download" /> <span>Downloads</span>
             <span className="nav-dot" />
           </a>
+          <a href="blocker.html" aria-current={page === 'blocker' ? 'page' : undefined}>
+            <Icon name="shield" />
+            <span>Blocker</span>
+          </a>
           <a href="options.html" aria-current={page === 'options' ? 'page' : undefined}>
             <Icon name="settings" /> <span>Settings</span>
           </a>
@@ -67,7 +71,7 @@ export function PageLayout({
             <br />
             Everything stays with you.
           </p>
-          <small>PAGEFORGE / v0.3.0</small>
+          <small>PAGEFORGE / v0.4.0</small>
         </div>
       </aside>
       <main className="workspace-main">

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Popup } from './popup';
 import { Options } from './options';
+import { Blocker } from './blocker';
 import { Downloads } from './downloads';
 import { Notice } from './components';
 import { isExtension, useSettings } from './use-settings';
@@ -32,7 +33,9 @@ function App(): ReactNode {
           Design preview · Load dist/ as an unpacked extension to use PageForge.
         </div>
       )}
-      {page === 'options' ? (
+      {page === 'blocker' ? (
+        <Blocker settings={settings} />
+      ) : page === 'options' ? (
         <Options settings={settings} />
       ) : page === 'downloads' ? (
         <Downloads settings={settings} />

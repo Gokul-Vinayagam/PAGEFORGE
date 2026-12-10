@@ -17,6 +17,8 @@ describe('production manifest contract', () => {
       'alarms',
       'downloads.open',
       'webRequest',
+      'declarativeNetRequest',
+      'contentSettings',
     ]);
     expect(manifest.optional_host_permissions).toEqual(['http://*/*', 'https://*/*']);
     expect(manifest.content_security_policy.extension_pages).toContain("worker-src 'self'");

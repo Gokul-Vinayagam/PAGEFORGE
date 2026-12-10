@@ -1,3 +1,4 @@
+import { BlockerPopup } from './blocker-popup';
 import { integrationCall } from './integration-client';
 import { Icon } from './icon';
 import { useEffect, useState } from 'react';
@@ -115,6 +116,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
       >
         Grab all links
       </button>
+      <BlockerPopup disabled={!settings.enabled || Boolean(restriction)} />
       <Notice message={notice} error={failed} />
       <div className="section-label">
         <h2>YOUR TOOLKIT</h2>
@@ -128,13 +130,13 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
           <strong>Downloads</strong>
           <small>Phase 03 · Available</small>
         </a>
-        <div className="tool planned">
+        <a href="blocker.html" target="_blank" className="tool">
           <span>
             <Icon name="shield" />
           </span>
           <strong>Blocker</strong>
-          <small>Phase 04 · Planned</small>
-        </div>
+          <small>Phase 04 · Available</small>
+        </a>
         <div className="tool planned">
           <span>
             <Icon name="target" />
@@ -154,7 +156,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
         <span>
           <span className="status-dot" /> {status}
         </span>
-        <span>v0.3.0</span>
+        <span>v0.4.0</span>
       </footer>
     </main>
   );

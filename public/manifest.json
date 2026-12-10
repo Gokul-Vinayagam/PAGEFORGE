@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PageForge",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local browser toolkit: resumable segmented downloads, on-device storage, and page tools.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "activeTab", "scripting", "offscreen"],
@@ -32,6 +32,28 @@
   "content_security_policy": {
     "extension_pages": "script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' http: https:"
   },
-  "optional_permissions": ["downloads", "contextMenus", "alarms", "downloads.open", "webRequest"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"]
+  "optional_permissions": [
+    "downloads",
+    "contextMenus",
+    "alarms",
+    "downloads.open",
+    "webRequest",
+    "declarativeNetRequest",
+    "contentSettings"
+  ],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ads",
+        "enabled": false,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "trackers",
+        "enabled": false,
+        "path": "rules/trackers.json"
+      }
+    ]
+  }
 }

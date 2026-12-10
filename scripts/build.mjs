@@ -17,3 +17,18 @@ await build({
     },
   },
 });
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    target: 'chrome120',
+    lib: {
+      entry: resolve('src/blocker/page/index.ts'),
+      name: 'PageForgeBlocker',
+      formats: ['iife'],
+      fileName: () => 'blocker-content.js',
+    },
+  },
+});

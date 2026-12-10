@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Local blocker fixture</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        margin: 30px;
+      }
+      .advertisement,
+      .promo-overlay,
+      .sponsored-card {
+        padding: 20px;
+        background: #eee;
+        margin: 10px;
+      }
+      .promo-overlay {
+        position: fixed;
+        bottom: 0;
+        right: 0;
+      }
+      .essential {
+        padding: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Local blocker fixture</h1>
+    <main id="story">Legitimate article and navigation</main>
+    <div id="ad-banner" class="advertisement">Advertising fixture</div>
+    <div class="sponsored-card" data-ad="sponsored">Sponsored fixture one</div>
+    <div class="sponsored-card" data-ad="sponsored">Sponsored fixture two</div>
+    <form class="advertisement essential">
+      <label>Password <input type="password" value="must-not-be-read" /></label>
+    </form>
+    <div class="promo-overlay">Newsletter fixture</div>
+    <script type="module" src="/tests/fixtures/blocker-harness.ts"></script>
+  </body>
+</html>

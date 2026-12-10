@@ -2,8 +2,8 @@
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,
 remote configuration, or application server. Complete phases in order and commit
-at each boundary. Phase 11 is optional. Phase 3 is authorized. Phase 4 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
-Its Chrome/Edge manual acceptance gate remains open.
+at each boundary. Phase 11 is optional. Phase 4 is explicitly authorized. Phase 5 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
+Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instruction authorizes work without marking it passed.
 
 ## Phase 1 — Skeleton
 
@@ -48,11 +48,17 @@ Its Chrome/Edge manual acceptance gate remains open.
 
 ## Phase 4 — Blocker
 
-- [ ] Build-time static DNR lists; licensed/provenanced EasyList/EasyPrivacy-format inputs.
-- [ ] Worker safe-subset ABP parser; quota-aware custom dynamic rules; versions and explicit updates.
-- [ ] Cosmetic selectors at document_start; late-element observer; allowlist/site toggles/count badge.
-- [ ] Best-effort popup/redirect controls and cosmetic consent/newsletter/anti-adblock overlay removal.
-- [ ] Validate, document fixture/news-site checks and unsupported syntax, commit.
+- [x] Inspect existing source and phase reports; establish 113-test Phase 3 baseline; create implementation plan first.
+- [x] Build-time original/provenanced static ad/tracker sets; bounded ABP subset parser worker, explicit unsupported diagnostics.
+- [x] Dynamic/session DNR rules, quotas, exceptions, opt-in network controls, native action badge and URL-free requested matches.
+- [x] Reversible cosmetic rules, scoped/debounced observer, guarded forms/main content, SPA and cached-page lifecycle.
+- [x] Phase 4 Shadow DOM zapper: hover, stable selectors, match-count preview, hide once/permanent/similar and undo.
+- [x] Selected-host native popup protection, explicit consent/promotional overlay hiding; no stream or authentication manipulation.
+- [x] Dashboard, list preview/manual updates, versions/hash, site controls, pause/restoration, diagnostics and config import/export.
+- [x] Local parser/policy/broker/quota tests, real DOM/performance fixtures and existing download regression suite.
+- [x] Documentation, exact commands, separate manual browser checklists and phase commit.
+- [ ] Chrome + Edge manual acceptance and packaged DNR/browser API E2E. Full Chromium startup is blocked here.
+- [ ] Real-world site effectiveness measurements: not performed and not claimed.
 
 ## Phase 5 — Page editor
 
@@ -146,4 +152,7 @@ Phase 3 implemented after the user instructed continuation with conservative han
 Interception, queue/scheduler, link/batch workflows and session-credential safeguards
 are documented in `docs/PHASE-3.md`, including checks run versus blocked. Commit:
 `feat: integrate downloads with durable queue and browser workflows (phase 3)`.
-Phase 3 manual acceptance remains open. Phase 4 is not started.
+Phase 3 manual acceptance remains open. Phase 4 proceeded under the user's explicit
+instruction. Its local blocker implementation is delivered as
+`feat: add local declarative and cosmetic blocker (phase 4)`; browser API and manual
+acceptance remain open. No Phase 5 or site-specific media work was started.

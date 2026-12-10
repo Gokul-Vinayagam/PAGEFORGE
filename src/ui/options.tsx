@@ -80,7 +80,7 @@ function SettingsForm({ settings }: { settings: Settings }): ReactNode {
           <span className="step">02</span>
           <div>
             <h2>Keep some places untouched</h2>
-            <p>PageForge will not inject its panel on these domains.</p>
+            <p>PageForge excludes these domains from page tools and blocking.</p>
           </div>
         </div>
         <label htmlFor="never-touch" className="field-label">
@@ -128,8 +128,9 @@ export function Options({ settings }: { settings: Settings }): ReactNode {
       <section className="privacy-note">
         <h2>Private starts with less access.</h2>
         <p>
-          Page tools use temporary tab access. Downloads request access to the host you choose and
-          fetch only your direct URL. No telemetry or form values are collected.
+          The toolbar uses temporary tab access. Automatic cosmetics require explicitly granted
+          sites. Downloads request access to the host you choose and fetch only your direct URL. No
+          telemetry or form values are collected.
         </p>
       </section>
     </PageLayout>
