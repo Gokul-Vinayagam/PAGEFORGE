@@ -49,7 +49,16 @@ chrome.runtime.onMessage.addListener((raw: unknown, sender, respond) => {
     .then(respond, (error: unknown) => respond({ ok: false, error: errorMessage(error) }));
   return true;
 });
-chrome.permissions.onRemoved.addListener(() => {
+chrome.permissions.onRemoved.addListener((removed) => {
+  // Unrelated blocker/menu/open grants do not authorize transfer bytes. Preserve
+  // conservative stopping when hosts, interception or scheduler grants disappear.
+  if (
+    !removed.origins?.length &&
+    !removed.permissions?.some((permission) =>
+      ['downloads', 'webRequest', 'alarms'].includes(permission),
+    )
+  )
+    return;
   void initializeQueue()
     .then(() => queue.pauseAll())
     .then(() => pauseEngineIfPresent())

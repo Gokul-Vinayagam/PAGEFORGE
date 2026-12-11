@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:memory
+> node --expose-gc --import tsx scripts/memory-test.ts
+
+{
+  "sizeBytes": 524288000,
+  "seconds": 4.884,
+  "baselineRss": 86880256,
+  "peakRss": 151969792,
+  "rssGrowth": 65089536,
+  "peakExternal": 52761521,
+  "maxNetworkChunk": 65536,
+  "status": "completed",
+  "sha256": "2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5",
+  "limitRssGrowth": 201326592,
+  "note": "Fresh Node process; includes local fixture server, disk adapter, and incremental SHA-256. RSS sampled every 10ms. Browser engine memory is measured separately."
+}

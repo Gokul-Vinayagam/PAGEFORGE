@@ -640,3 +640,11 @@ Primary references: [DNR](https://developer.chrome.com/docs/extensions/reference
 
 Phase commit title: `feat: add local declarative and cosmetic blocker (phase 4)`.
 Phase 5 remains unstarted and requires new authorization.
+
+## Final browser acceptance continuation
+
+The historical results above are preserved. Use the new
+[47-case tracker](FINAL-BROWSER-ACCEPTANCE.md),
+[Windows PowerShell guide](WINDOWS-ACCEPTANCE.md), and
+[current verification report](FINAL-VERIFICATION.md) for the continuation from c29ced3.
+Both browser acceptance gates remain pending; Phase 5 is not authorized.

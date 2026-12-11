@@ -15,7 +15,9 @@ No Phase 5–8 editor, userscript, media or site modules were started.
 Local automated checks pass after the fixes recorded in
 [docs/ACCEPTANCE-AUDIT.md](docs/ACCEPTANCE-AUDIT.md). Full extension-capable Chromium
 startup is BLOCKED here; Edge/manual browser acceptance is NOT TESTED. Use the
-numbered cases with separate Chrome/Edge result fields in the two phase reports.
+[47-case final tracker](docs/FINAL-BROWSER-ACCEPTANCE.md) and
+[Windows PowerShell guide](docs/WINDOWS-ACCEPTANCE.md). The fresh run and narrow
+permission-removal fix are recorded in [FINAL-VERIFICATION.md](docs/FINAL-VERIFICATION.md).
 Unit tests and browser fixtures do not accept either phase by themselves.
 
 ## What works
@@ -272,8 +274,10 @@ cleanup is separately opt-in. These guards cannot prove arbitrary websites will 
 
 Chrome host grants cover all paths and ports of the scheme/hostname. No host is
 granted at install; automatic cosmetic injection occurs only after separately enabling it for selected sites. The broker
-rechecks grants and never-touch policy before starting queued work. Revocation or
-never-touch changes pause queue work, but cannot recall bytes already in flight.
+rechecks grants and never-touch policy before starting queued work. Host, downloads,
+webRequest or alarms revocation and never-touch changes conservatively pause queue work,
+but cannot recall bytes already in flight. Removing only blocker, context-menu or
+file-opening API permissions does not interrupt otherwise-authorized transfers.
 Optional permissions may be revoked in the browser's extension settings.
 Cosmetic-only protection does not request DNR. Revoking a blocker feature's optional
 permission disables that feature during reconciliation without blocking restoration

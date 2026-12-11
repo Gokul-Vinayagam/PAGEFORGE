@@ -172,3 +172,15 @@ acceptance remain open. No Phase 5 or site-specific media work was started.
 See [docs/ACCEPTANCE-AUDIT.md](docs/ACCEPTANCE-AUDIT.md) for exact automated evidence,
 remaining checks and fixes. Phase 1/2 user acceptance is preserved; Phase 5 remains
 unauthorized. No acceptance box was checked based solely on local fixtures or mocks.
+
+## Final browser acceptance preparation — 2026-12-10
+
+- [x] Preserve c29ced3 history and historical results; run verification in an isolated source snapshot.
+- [x] Reproduce and fix unrelated API-permission revocation pausing downloads, with regression tests (FB-01).
+- [x] Prepare all 47 Chrome/Edge cases in [FINAL-BROWSER-ACCEPTANCE.md](docs/FINAL-BROWSER-ACCEPTANCE.md) and a [Windows guide](docs/WINDOWS-ACCEPTANCE.md).
+- [ ] Phase 3 actual Chrome and Edge acceptance: pending user execution.
+- [ ] Phase 4 actual Chrome and Edge acceptance: pending user execution.
+
+Current automated evidence and the full-Chromium startup blocker are recorded in
+[FINAL-VERIFICATION.md](docs/FINAL-VERIFICATION.md). No permission was added;
+Phase 5 remains **NOT AUTHORIZED**.

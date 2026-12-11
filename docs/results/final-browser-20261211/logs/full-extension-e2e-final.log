@@ -1,0 +1,113 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:e2e
+> npm run build && playwright test --max-failures=1
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 build
+> npm run typecheck && node --import tsx scripts/build-filters.ts && node scripts/build.mjs
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 typecheck
+> tsc --noEmit
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 87 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/offscreen.html                               0.41 kB │ gzip:  0.24 kB
+dist/assets/filter-worker-BjHi1i2d.js             0.55 kB
+dist/popup.html                                   0.73 kB │ gzip:  0.35 kB
+dist/blocker.html                                 0.74 kB │ gzip:  0.37 kB
+dist/options.html                                 0.74 kB │ gzip:  0.37 kB
+dist/downloads.html                               0.74 kB │ gzip:  0.37 kB
+dist/assets/parser-worker-nJ65kMy0.js             3.89 kB
+dist/assets/worker-BFR9ZSbU.js                   31.24 kB
+dist/assets/main-Dagf-jXB.css                    13.68 kB │ gzip:  3.51 kB
+dist/assets/modulepreload-polyfill-P2Xu9kJm.js    0.67 kB │ gzip:  0.38 kB
+dist/assets/offscreen-3h046iFa.js                 2.48 kB │ gzip:  1.19 kB
+dist/assets/errors-t0TFN96W.js                    4.98 kB │ gzip:  2.12 kB
+dist/assets/indexed-db-BcYAWdVJ.js               16.20 kB │ gzip:  6.32 kB
+dist/background.js                               31.01 kB │ gzip:  9.46 kB
+dist/assets/main-QZUl0-v0.js                    271.99 kB │ gzip: 83.81 kB
+
+✓ built in 198ms
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 5 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/content.js  2.62 kB │ gzip: 1.22 kB
+
+✓ built in 17ms
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 8 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/blocker-content.js  11.73 kB │ gzip: 4.47 kB
+
+✓ built in 15ms
+[WebServer] (node:121) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:134) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:147) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 13 tests using 1 worker
+
+(node:180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/e2e/extension.spec.ts:58:1 › extension pages render, connect to the worker and make no web requests (108ms)
+Testing stopped early after 1 maximum allowed failures.
+
+
+  1) tests/e2e/extension.spec.ts:58:1 › extension pages render, connect to the worker and make no web requests 
+
+    Error: browserType.launchPersistentContext: Target page, context or browser has been closed
+    Browser logs:
+
+    <launching> /workspace/scratch/da30286ea79c/browser-tools/full-chromium/usr/lib/chromium/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --disable-extensions-except=/tmp/pageforge-e2e-NZnfKL/extension --load-extension=/tmp/pageforge-e2e-NZnfKL/extension --user-data-dir=/tmp/pageforge-e2e-NZnfKL/profile --remote-debugging-pipe about:blank
+    <launched> pid=192
+    [pid=192][err] [192:192:1210/172523.237917:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)
+    [pid=192][err] [1210/172523.240002:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)
+    Call log:
+      - <launching> /workspace/scratch/da30286ea79c/browser-tools/full-chromium/usr/lib/chromium/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --disable-extensions-except=/tmp/pageforge-e2e-NZnfKL/extension --load-extension=/tmp/pageforge-e2e-NZnfKL/extension --user-data-dir=/tmp/pageforge-e2e-NZnfKL/profile --remote-debugging-pipe about:blank
+      - <launched> pid=192
+      - [pid=192][err] [192:192:1210/172523.237917:FATAL:chrome/browser/process_singleton_posix.cc:297] Check failed: . socket() failed: Operation not permitted (1)
+      - [pid=192][err] [1210/172523.240002:ERROR:third_party/crashpad/crashpad/util/linux/scoped_ptrace_attach.cc:27] ptrace: Operation not permitted (1)
+      - [pid=192] <gracefully close start>
+      - [pid=192] <kill>
+      - [pid=192] <will force kill>
+      - [pid=192] <process did exit: exitCode=null, signal=SIGABRT>
+      - [pid=192] starting temporary directories cleanup
+      - [pid=192] finished temporary directories cleanup
+      - [pid=192] <gracefully close end>
+
+
+      13 |
+      14 | async function launch(): Promise<void> {
+    > 15 |   context = await chromium.launchPersistentContext(profile, {
+         |                            ^
+      16 |     channel: 'chromium',
+      17 |     headless: true,
+      18 |     ...(process.env.PAGEFORGE_CHROMIUM_PATH
+        at launch (/workspace/scratch/da30286ea79c/final-browser-20261210-01/source/tests/e2e/extension.spec.ts:15:28)
+        at /workspace/scratch/da30286ea79c/final-browser-20261210-01/source/tests/e2e/extension.spec.ts:50:9
+
+    Error Context: test-results/extension-extension-pages--e4b14-er-and-make-no-web-requests/error-context.md
+
+  1 failed
+    tests/e2e/extension.spec.ts:58:1 › extension pages render, connect to the worker and make no web requests 
+  12 did not run
+  1 error was not a part of any test, see above for details

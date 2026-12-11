@@ -1,0 +1,44 @@
+[
+  {
+    "command": "npm ci",
+    "executable": null,
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:23:03.106502+00:00"
+  },
+  {
+    "command": "npm run check",
+    "executable": null,
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:23:10.719526+00:00"
+  },
+  {
+    "command": "npm run test:engine-browser",
+    "executable": "/tmp/chromium",
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:23:27.926884+00:00"
+  },
+  {
+    "command": "npm run test:memory",
+    "executable": null,
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:23:59.409410+00:00"
+  },
+  {
+    "command": "npm run test:preview",
+    "executable": "/tmp/chromium",
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:24:05.149805+00:00"
+  },
+  {
+    "command": "npm run test:e2e -- --max-failures=1",
+    "executable": "/workspace/scratch/da30286ea79c/browser-tools/full-chromium/usr/lib/chromium/chromium",
+    "exit": 1,
+    "startedUtc": "2026-12-11T01:24:08.485801+00:00"
+  },
+  {
+    "command": "npm run package",
+    "executable": null,
+    "exit": 0,
+    "startedUtc": "2026-12-11T01:24:14.245222+00:00"
+  }
+]

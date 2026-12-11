@@ -1,0 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 check
+> npm run lint && npm run test && npm run build
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 lint
+> eslint . --max-warnings 0 && prettier --check .
+
+
+/workspace/scratch/da30286ea79c/final-browser-20261210-01/source/tests/integration/permission-removal.test.ts
+  62:5  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  65:5  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 2 problems (2 errors, 0 warnings)
+

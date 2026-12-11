@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:engine-browser
+> playwright test --config playwright.engine.config.ts
+
+[WebServer] (node:457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:457) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 15 tests using 1 worker
+
+(node:511) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/browser-engine/blocker.spec.ts:18:1 › cosmetics protect forms/main, hide late ads, undo and disconnect cleanly (734ms)
+  ✓   2 tests/browser-engine/blocker.spec.ts:45:1 › zapper previews matching stable selectors and removes permanent rule on undo (270ms)
+  ✓   3 tests/browser-engine/blocker.spec.ts:67:1 › SPA route changes reapply once and dispose removes navigation/listener work (2.6s)
+  ✓   4 tests/browser-engine/blocker.spec.ts:80:1 › long pages and mutation bursts are bounded; broad matches stay visible (923ms)
+  ✓   5 tests/browser-engine/blocker.spec.ts:106:1 › selector rejects hashed classes and overlay restoration is reversible (183ms)
+  ✓   6 tests/browser-engine/blocker.spec.ts:129:1 › recycled SPA nodes restore their original style and cached-page lifecycle resumes safely (411ms)
+  ✓   7 tests/browser-engine/blocker.spec.ts:145:1 › editable/main roots and newly inserted form controls stay visible (388ms)
+  ✓   8 tests/browser-engine/blocker.spec.ts:173:1 › data-attribute changes are observed and site-owned style changes survive undo (555ms)
+  ✓   9 tests/browser-engine/blocker.spec.ts:198:1 › zapper highlights on hover, hides once and previews similar elements without saving (383ms)
+  ✓  10 tests/browser-engine/blocker.spec.ts:223:1 › removed hidden subtrees release references without waiting for a new insertion (300ms)
+  ✓  11 tests/browser-engine/engine.spec.ts:53:1 › real worker, IndexedDB and OPFS handle range/fallback/retry modes (1.4s)
+  ✓  12 tests/browser-engine/engine.spec.ts:74:1 › abrupt worker termination recovers durable progress and validates changed ETags (2.3s)
+{"sizeBytes":524288000,"seconds":11.765,"baselineRss":null,"peakRss":null,"rssGrowth":null,"limitRssGrowth":268435456,"workerHeapBaseline":764512,"workerHeapPeak":13517502,"workerHeapGrowth":12752990,"limitWorkerHeapGrowth":67108864,"maxNetworkChunk":65536,"sha256":"2367ed532df33721ba8894ba5f5e85ffd59bb2bd0fb261d95558d30afefc4fa5","note":"Real worker + OPFS + IDB. CDP samples dedicated-worker used JS heap plus ArrayBuffer backing storage every 100ms. RSS is null when process-tree counters are unavailable; it is not treated as a measured zero. Not a claim about total browser memory."}
+  ✓  13 tests/browser-engine/engine.spec.ts:103:1 › 500 MiB transfer and SHA-256 remain bounded in memory (12.0s)
+  ✓  14 tests/browser-engine/engine.spec.ts:163:1 › cookie mode is session-only and a login-page response fails intercepted MIME checks (725ms)
+  ✓  15 tests/browser-engine/engine.spec.ts:210:1 › durable queue limits real worker jobs and recovers paused after worker loss (5.2s)
+
+  15 passed (30.9s)

@@ -1,0 +1,12 @@
+{
+  "node": "v24.22.3",
+  "npm": "11.21.3",
+  "baseline": "c29ced3",
+  "browsers": {
+    "google-chrome": null,
+    "chromium": "/usr/bin/chromium",
+    "microsoft-edge": null,
+    "msedge": null
+  },
+  "unixSocket": "[Errno 1] Operation not permitted"
+}

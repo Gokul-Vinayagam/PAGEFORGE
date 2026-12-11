@@ -1,0 +1,22 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test:preview
+> playwright test --config playwright.preview.config.ts
+
+[WebServer] (node:873) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:886) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 5 tests using 1 worker
+
+(node:928) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/ui/preview.spec.ts:3:1 › preview is honest and all UI entry points render without errors (445ms)
+  ✓  2 tests/ui/preview.spec.ts:18:1 › system appearance follows browser preference (207ms)
+  ✓  3 tests/ui/preview.spec.ts:33:1 › narrow settings layout stays within viewport and uses labeled controls (219ms)
+  ✓  4 tests/ui/preview.spec.ts:45:1 › batch preview expands 50 URLs, enforces bounds, and integration defaults off (362ms)
+  ✓  5 tests/ui/preview.spec.ts:65:1 › blocker dashboard stages validated imports, stays off and fits mobile/dark theme (510ms)
+
+  5 passed (2.7s)

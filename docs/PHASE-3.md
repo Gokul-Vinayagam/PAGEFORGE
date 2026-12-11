@@ -548,3 +548,11 @@ remain responsible for site terms and copyright law; future site modules can bre
 
 Phase 3 is committed as `feat: integrate downloads with durable queue and browser workflows (phase 3)`.
 Phase 3 and Phase 4 browser acceptance remain pending. Phase 5 is not authorized.
+
+## Final browser acceptance continuation
+
+The historical results above are preserved. Use the new
+[47-case tracker](FINAL-BROWSER-ACCEPTANCE.md),
+[Windows PowerShell guide](WINDOWS-ACCEPTANCE.md), and
+[current verification report](FINAL-VERIFICATION.md) for the continuation from c29ced3.
+Both browser acceptance gates remain pending; Phase 5 is not authorized.

@@ -1,0 +1,6 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 fixtures:range
+> node --import tsx tests/fixtures/range-server.ts
+
+Range fixtures: http://127.0.0.1:4180/file?size=524288000&mode=slow&key=manual

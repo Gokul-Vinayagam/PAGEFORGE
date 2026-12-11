@@ -244,3 +244,11 @@ by the passing DOM/mocked suites. Supply failures with fixture URL/key, case ID 
 redacted error. Only actual browser evidence can close either acceptance gate.
 
 Audit commit: `fix: harden Phase 3 and 4 acceptance boundaries`.
+
+## Final browser acceptance continuation
+
+The historical results above are preserved. Use the new
+[47-case tracker](FINAL-BROWSER-ACCEPTANCE.md),
+[Windows PowerShell guide](WINDOWS-ACCEPTANCE.md), and
+[current verification report](FINAL-VERIFICATION.md) for the continuation from c29ced3.
+Both browser acceptance gates remain pending; Phase 5 is not authorized.

@@ -1,0 +1,47 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> pageforge@0.4.0 test
+> vitest run tests/integration/permission-removal.test.ts
+
+
+ RUN  v5.1.2 /workspace/scratch/da30286ea79c/final-browser-20261210-01/source
+
+ ❯ tests/integration/permission-removal.test.ts (8 tests | 4 failed) 237ms
+   × removing contentSettings does not stop host-authorized engine transfers or change queue state 20ms
+   × removing declarativeNetRequest does not stop host-authorized engine transfers or change queue state 5ms
+   × removing downloads.open does not stop host-authorized engine transfers or change queue state 3ms
+   × removing contextMenus does not stop host-authorized engine transfers or change queue state 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/integration/permission-removal.test.ts > removing contentSettings does not stop host-authorized engine transfers or change queue state
+ FAIL  tests/integration/permission-removal.test.ts > removing declarativeNetRequest does not stop host-authorized engine transfers or change queue state
+ FAIL  tests/integration/permission-removal.test.ts > removing downloads.open does not stop host-authorized engine transfers or change queue state
+ FAIL  tests/integration/permission-removal.test.ts > removing contextMenus does not stop host-authorized engine transfers or change queue state
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ tests/integration/permission-removal.test.ts:50:41
+     48|     fixture.removed?.({ permissions: [permission] });
+     49|     await new Promise((resolve) => setTimeout(resolve, 0));
+     50|     expect(fixture.initializeQueue).not.toHaveBeenCalled();
+       |                                         ^
+     51|     expect(fixture.pauseAll).not.toHaveBeenCalled();
+     52|     expect(fixture.pauseEngine).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  17:25:00
+   Duration  428ms (tests 90%, import 6%, transform 2%, worker 2%)
+
