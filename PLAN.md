@@ -1,3 +1,11 @@
+> **Current launch status — 2026-12-13:** The uploaded v0.5.0 baseline contains the
+> five-phase implementation. Older authorization and MIT-proposal entries below are
+> historical records, not current instructions. This task changes presentation only.
+> The owner has directed an all-rights-reserved notice for original material; prior
+> grants and third-party licenses remain intact. Target `GokulTechster/PageForge` is
+> proposed, not published. Browser case results are unchanged. See
+> [launch review](docs/launch/REVIEW.md) and [release gates](docs/RELEASING.md).
+
 # PageForge implementation plan
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,

@@ -1,17 +1,24 @@
-# GitHub Launch Package (`pageforge` `v0.5.0`)
+# GitHub repository metadata — for approval
 
-Ready-to-publish metadata and launch assets for Astra after owner authorization:
+| Setting                       | Proposed value                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Owner                         | `GokulTechster`                                                                                                                                  |
+| Repository                    | `PageForge`                                                                                                                                      |
+| Destination                   | `https://github.com/GokulTechster/PageForge`                                                                                                     |
+| Visibility                    | Public, pending explicit confirmation                                                                                                            |
+| Description                   | Privacy-first Chrome and Edge toolkit for downloads, page editing, media and browser tools. Local processing. No telemetry.                      |
+| Topics                        | `chrome-extension`, `edge-extension`, `manifest-v3`, `typescript`, `react`, `privacy`, `download-manager`, `browser-productivity`, `page-editor` |
+| Social preview                | `docs/assets/social-preview.png` (1280 × 640)                                                                                                    |
+| Default branch after approval | `main`; exact review commit provided in the delivery manifest                                                                                    |
+| License presentation          | Proprietary / All Rights Reserved, with preserved file-specific and third-party licenses                                                         |
+| Homepage / store links        | Leave unset until real destinations exist                                                                                                        |
 
-- **Recommended Repository Name:** `pageforge`
-- **Recommended Visibility & Setup:** Private/Public per owner decision; enable GitHub Actions (`Check extension` workflow) and Private Vulnerability Reporting.
-- **Recommended Short Description (<= 160 chars):**
-  `Local-first Chrome/Edge MV3 toolkit: resumable segmented downloads, opt-in blocker, page/userscript editor, local FFmpeg remuxing, and power tools.`
-- **Suggested GitHub Topics:**
-  `chrome-extension`, `edge-extension`, `manifest-v3`, `typescript`, `react`, `privacy-first`, `download-manager`, `ffmpeg-wasm`, `codemirror`, `declarative-net-request`
-- **Badges Policy:** Do **not** embed live CI status badges, license badges, or store links in `README.md` until the repository is pushed, the first `Check extension` GitHub Actions run passes, and final license adoption (`MIT` + `@ffmpeg/core` binary strategy) is approved.
-- **Release Tag Candidate:** `v0.5.0` (do NOT create or push until approved)
-- **Release Notes Source:** [RELEASE-NOTES-v0.5.0.md](RELEASE-NOTES-v0.5.0.md)
-- **Release Assets Checklist:**
-  1. Source archive: `artifacts/pageforge-source.zip` (complete Git repo + commit history, no binary WASM blobs)
-  2. Unpacked extension ZIP: `artifacts/pageforge-extension.zip` (only after resolving Corresponding Source compliance under `docs/FFMPEG-LICENSING.md`, or shipping a separated non-GPL core bundle)
-  3. Checksums file: `artifacts/SHA256SUMS.txt`
+No repository was created, remote configured, visibility changed, push made or release
+published. The target is a proposal, not proof the repository exists or is available.
+No CI badge is displayed before a real hosted result exists.
+
+After authorized source publication, the owner should review Issues settings, enable
+private vulnerability reporting, and confirm branch protection appropriate to the
+account's available plan. No settings were silently changed.
+
+[Release gates](RELEASING.md) · [Review package](launch/REVIEW.md)

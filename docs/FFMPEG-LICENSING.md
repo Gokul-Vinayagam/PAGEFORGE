@@ -1,3 +1,17 @@
+> **Current launch addendum — 2026-12-13.** The owner has selected proprietary,
+> all-rights-reserved terms for original PageForge material. The historical MIT/split
+> recommendations below are not approved implementation plans or legal clearance.
+> No runtime changes or binary release are authorized. Complete corresponding source
+> has not been supplied or verified here. Whether the integrated application and GPL
+> component form a combined work, and which source/license obligations result, requires
+> qualified legal review. Source-only packaging, `-c copy`, a worker boundary or an
+> alternate build is not by itself a legal determination. Both the source publication
+> decision and any future binary distribution require explicit owner approval after
+> this review. See [current release gates](RELEASING.md).
+>
+> Primary technical/legal references: [FFmpeg legal information](https://ffmpeg.org/legal.html)
+> and [GNU GPL v2](https://www.gnu.org/licenses/old-licenses/gpl-2.0.html).
+
 # `@ffmpeg/core@0.12.10` Forensic Binary & Licensing Audit
 
 **Status:** Review required before public binary distribution (`pageforge-extension.zip`) or Chrome/Edge store submission.

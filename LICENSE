@@ -1,0 +1,26 @@
+PageForge — Proprietary Copyright Notice
+
+Copyright © 2026 GokulTechster. All Rights Reserved.
+
+Except for material expressly governed by a separate license, the original
+PageForge source code, documentation, and branding are proprietary.
+
+No permission is granted to reproduce, redistribute, modify, adapt, publish,
+sublicense, or commercially exploit the original PageForge source code without
+prior written permission from the copyright holder. No general license to use
+PageForge or its original branding is granted by making this repository available.
+
+Third-party software and bundled components remain the property of their
+respective copyright holders and remain governed by their own licenses. This
+notice does not replace, restrict, or override those licenses or their required
+notices. See public/THIRD-PARTY-NOTICES.txt, docs/THIRD-PARTY.md, and
+docs/FFMPEG-LICENSING.md for component notices and distribution limitations.
+
+Existing explicit licenses on particular PageForge files, including the MIT
+notice on the starter filter lists, are preserved. This notice does not revoke
+rights already granted under those licenses. Rights arising under applicable
+law or applicable hosting-platform terms are not displaced by this notice.
+
+THE ORIGINAL PAGEFORGE MATERIAL IS PROVIDED "AS IS", WITHOUT WARRANTIES OF ANY
+KIND, TO THE EXTENT PERMITTED BY APPLICABLE LAW. Third-party warranty and liability
+terms are governed by the applicable third-party licenses.
