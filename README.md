@@ -16,6 +16,7 @@ with explicit `GPL-2.0-or-later` third-party notice documented for the bundled
 `@ffmpeg/core` WebAssembly assets (`dist/ffmpeg/`).
 
 [Features](docs/FEATURES.md) · [Architecture](#architecture-and-persistence) ·
+[Privacy](docs/PRIVACY.md) · [FFmpeg Audit](docs/FFMPEG-LICENSING.md) ·
 [Acceptance](docs/FINAL-BROWSER-ACCEPTANCE.md) · [Contributing](CONTRIBUTING.md) ·
 [Security](SECURITY.md) · [Release guide](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
 
@@ -108,8 +109,10 @@ npm run fixtures:range
 6. Visit `http://127.0.0.1:4180/fixture-page` for redirected/download/link fixtures.
    Open the toolbar popup there and choose Grab all links to review a selection.
 
-The source ZIP includes Git history through Phase 4; it excludes installed
-`node_modules`. Rebuild and reload the unpacked extension after code changes.
+The source ZIP includes complete Git history through v0.5.0; it excludes installed
+`node_modules/` and `dist/`. Rebuild (`npm run build`) and reload the unpacked
+extension after code changes. For the optional Windows native helper, see
+[native-host/README.md](native-host/README.md).
 
 ### Enable the blocker
 
@@ -241,16 +244,16 @@ be exported. Filenames, byte counts and hashes remain local metadata, not encryp
 by PageForge. Existing Phase 2 records retain their earlier URL-storage behavior;
 remove any old record containing a sensitive URL. Do not mark secret URLs durable.
 
-| Path                    | Responsibility                                                             |
-| ----------------------- | -------------------------------------------------------------------------- |
-| `src/downloads/`        | Probe/segments/flow control, OPFS/IDB, hashing and export                  |
-| `src/integration/`      | Handoff decisions, method evidence, queue, schedules, batch/link filtering |
-| `src/background/`       | Sender/host checks, optional browser APIs, queue broker, alarm recovery    |
-| `src/offscreen/`        | Worker host, progress and terminal-state notifications                     |
-| `src/ui/`               | Manager, integration controls, previews, grants, output actions            |
-| `tests/integration/`    | Handoff safety, queue/backoff/restart, privacy, schedules, batch bounds    |
-| `tests/browser-engine/` | Real worker/OPFS/IDB, cookie fixture, queue recovery, memory regression    |
-| `tests/e2e/`            | Packaged browser API integration; manual-environment fallback when blocked |
+| Path                                               | Responsibility                                                                                                            |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/downloads/`                                   | Probe/segments/flow control, OPFS/IDB, hashing and export                                                                 |
+| `src/integration/`                                 | Handoff decisions, method evidence, queue, schedules, batch/link filtering                                                |
+| `src/blocker/`                                     | Bounded ABP parser/compiler/worker, DNR quotas and Shadow DOM Element Zapper                                              |
+| `src/editor/`, `src/userscripts/`, `src/oneclick/` | Visual Page Editor, CodeMirror CSS/JS diagnostics, `USER_SCRIPT` runner, One-Click tools                                  |
+| `src/media/`, `src/modules/`, `src/powertools/`    | Observational monitor, HLS/DASH + FFmpeg WASM remux, opt-in site adapters, video/screenshots/PDF/tabs/URL/command palette |
+| `src/background/`, `src/offscreen/`, `src/ui/`     | Service-worker routing, permissions/host guards, OPFS worker host, React workspace UI                                     |
+| `native-host/`                                     | Optional allowlisted Node Native Messaging helper and HKCU Windows installer                                              |
+| `tests/`                                           | Unit, integration, Chromium worker/OPFS/DOM fixtures and full MV3 E2E suites                                              |
 
 ### Blocker architecture
 

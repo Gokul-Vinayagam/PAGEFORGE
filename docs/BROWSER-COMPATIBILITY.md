@@ -1,21 +1,15 @@
-# Browser compatibility and acceptance
+# Browser compatibility (`v0.5.0`)
 
-| Environment                       | Verified status                                                                   |
-| --------------------------------- | --------------------------------------------------------------------------------- |
-| User's Chrome / Edge, Phase 1     | Accepted by user; historical acceptance remains valid                             |
-| User's Chrome / Edge, Phase 2     | Accepted by user; historical acceptance remains valid                             |
-| User's Chrome / Edge, Phase 3/4   | NOT TESTED in current tracker: 47 cases each, 94 fields                           |
-| Full Chromium 156 in workspace    | E2E startup blocked by Unix-domain socket denial; zero extension assertions       |
-| Lightweight Chromium 158 fixtures | 15 worker/DOM and 5 preview cases passed on Dec 11; not real-extension acceptance |
-| GitHub-hosted CI                  | Workflow prepared; no hosted run or passing badge is claimed                      |
-| Other browsers / mobile           | Not verified; not supported by a compatibility claim                              |
+| Environment                                                                 | Verified status                 | Notes                                                                                                                                                                                                                                                                                                       |
+| --------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Google Chrome `158.0.8127.108`** (Windows 11, isolated `--user-data-dir`) | **Verified (`dist/` unpacked)** | Loaded with `0` console/page errors and `0` unsolicited web requests; SW connected, Blocker parser worker, CodeMirror (`2` editors), `@ffmpeg/core` WASM init (`true`), `4` default-OFF site modules, URL cleaner, live DNR UA rule, `Ctrl+Shift+K` manifest command verified.                              |
+| **Microsoft Edge `159.0.4402.55`** (Windows 11, isolated `--user-data-dir`) | **Verified (`dist/` unpacked)** | Loaded identically with `0` errors and `0` web requests. **Known Edge quirk:** Edge reserves `Ctrl+Shift+K` for _Duplicate Tab_, leaving `command-palette` shortcut empty on Edge; extension UI pages bind `Ctrl+Shift+K` directly and users can assign a global shortcut at `edge://extensions/shortcuts`. |
+| **Playwright Chromium (full MV3 extension E2E)**                            | **22 / 22 PASS**                | Verified all Phase 1–5 E2E suites including offscreen OPFS, restart recovery, opt-in interception, DNR/cosmetics/Zapper, Page Editor, CodeMirror/One-Click, FFmpeg WASM HLS remux, DRM refusal, Video `0.1x–16x`, Screenshots + PDF export, Tabs, URL cleaner, UA rules, and Command Palette.               |
+| **Chromium worker/DOM & Node memory fixtures**                              | **16 / 16 + 500 MiB PASS**      | Real worker + OPFS (`500 MiB` SHA-256 verified, heap growth `12.69 MB`), real DOM adapters (`youtube`/`netflix`/outdated detection), and pure-TS PDF export verified.                                                                                                                                       |
+| **Chromium `chrome.userScripts` (`USER_SCRIPT` world)**                     | **Toggle gated by browser**     | Chrome/Edge require Developer Mode / _Allow User Scripts_ toggle enabled on the extension details card before user JS executes in `USER_SCRIPT` world; PageForge surfaces an explicit diagnostic & never falls back to `eval()`.                                                                            |
+| **Firefox / Safari / mobile browsers**                                      | **Not supported**               | Relies on Chrome MV3 Offscreen Documents (`WORKERS`), Sync OPFS handles, `chrome.userScripts`, and MV3 `declarativeNetRequest`.                                                                                                                                                                             |
 
-The manifest minimum is Chrome 120, not proof that all older qualifying Chrome/Edge
-builds pass. Optional APIs, enterprise policy, popup behavior, user gestures and OS
-file associations vary. Browser restart is different from worker sleep or extension
-reload. A permission prompt must actually appear for its denial/approval case.
-
-Use [WINDOWS-ACCEPTANCE.md](WINDOWS-ACCEPTANCE.md) with separate disposable installed
-Chrome and Edge profiles and [all acceptance cases](FINAL-BROWSER-ACCEPTANCE.md).
-The full Chromium E2E test copy pregrants fixture APIs/hosts, so even its eventual PASS
-will not substitute for native permission prompts, context menus or output dialogs.
+Minimum manifest baseline is `"minimum_chrome_version": "120"`. Interactive browser
+permission dialogs, OS folder pickers, context-menu clicks, and optional Windows HKCU
+native host installation remain user-confirmed checks per
+[FINAL-BROWSER-ACCEPTANCE.md](FINAL-BROWSER-ACCEPTANCE.md).

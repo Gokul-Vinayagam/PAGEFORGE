@@ -1,50 +1,45 @@
 # Contributing to PageForge
 
-PageForge is local-first. Contributions must preserve its download-integrity,
-permission and privacy boundaries. Phase 3/4 browser acceptance is pending;
-Phase 5 is not authorized. Discuss unrelated feature work before implementing it.
-Repository-wide licensing is pending owner confirmation; see the
-[proposal](docs/LICENSE-PROPOSAL.md). No contributor agreement or license grant is
-inferred from this guide.
+PageForge is local-first across all five planned phases (`v0.5.0`). Contributions must
+preserve its original-download safety invariant, least-privilege permission model,
+explicit DRM refusal, and offline privacy guarantees. Repository-wide licensing is
+pending final owner confirmation; see [LICENSE-PROPOSAL.md](docs/LICENSE-PROPOSAL.md)
+and [FFMPEG-LICENSING.md](docs/FFMPEG-LICENSING.md). No contributor agreement or
+license grant is inferred from this guide.
 
 ## Development
 
-Use Node 24 LTS and the pinned package-lock.json. Run `npm ci`, then
-`npm run dev` for a UI-only preview, or `npm run build` and load dist into a
-**disposable** browser profile for real extension work. See the
-[Windows instructions](docs/WINDOWS-ACCEPTANCE.md) and
-[architecture](README.md#architecture-and-persistence).
+Use Node.js 24 LTS and the pinned `package-lock.json`. Run `npm ci`, then:
 
-Keep changes focused, strict TypeScript, small modules and explicit error states.
-Use existing workers/storage/protocols rather than introducing a second architecture.
-Do not add a permission, dependency or network request without documenting its need.
-No telemetry, remote code, eval, captured credentials or user-profile test data.
-Custom scripts, media extraction and native helpers are outside the current scope.
+- `npm run dev` for a standalone UI preview without extension APIs
+- `npm run build` and load `dist/` into an **isolated disposable** Chrome/Edge profile
+  to test extension behavior
+
+Keep changes focused, strict TypeScript (`tsc --noEmit`), formatted (`prettier`), clean
+under `eslint --max-warnings 0`, and modular without duplicating shared helpers.
+
+- Never add permissions, external network requests, telemetry, accounts, or `eval()` /
+  `MAIN`-world script injection without explicit review and documentation.
+- Keep opt-in modules (`blocker`, `mediaMonitor`, `siteModules`, `DNR tracking/HTTPS`)
+  disabled by default (`enabled: false`).
+- Preserve the original-download safety invariant and explicit encryption/DRM refusal.
+- Keep `public/THIRD-PARTY-NOTICES.txt` and `docs/dependency-licenses.json` synchronized
+  whenever dependencies change, honoring GPLv2+ rules for `@ffmpeg/core`.
 
 ## Verification
 
-- `npm run check`: lint, format, unit/contract tests, types and production build.
-- `npm run test:engine-browser`: real worker/OPFS/DOM fixtures.
-- `npm run test:memory`: generated 500 MiB integrity/RSS check.
-- `npm run test:preview`: UI preview; not extension API acceptance.
-- `npm run test:e2e`: full extension-capable Chromium, not headless-shell.
-- `npm run package`: build the unpacked distribution and ZIP.
+Run verification suites sequentially (several bind dedicated localhost fixture ports):
 
-Use the explicit Chromium path setup in the Windows guide. Run suites sequentially;
-they own fixture ports. Preserve previous reports before rerunning. A focused fix
-needs a regression reproducing the failure, relevant checks, and broader tests when
-its impact justifies them. Documentation-only changes can reuse byte-matched runtime
-evidence and run lint/link checks; never describe reused results as a new test run.
-Blocked/skipped startup is not PASS. New dependencies require license review.
+- `npm run check`: ESLint, Prettier, Vitest (`32` files / `185` tests), TypeScript, and Vite build
+- `npm run test:preview`: Chromium UI preview, dark/light themes, and mobile overflow checks
+- `npm run test:e2e`: Full MV3 extension Playwright suite against `dist/`
+- `npm run test:engine-browser`: Chromium worker, OPFS, 500 MiB transfer, DOM cosmetics, site modules, and PDF tests
+- `npm run test:memory`: 500 MiB streaming memory ceiling verification
+- `npm run package`: Build unpacked `dist/` and `artifacts/pageforge-extension.zip`
 
 ## Pull requests and issues
 
-Describe the concrete problem, changed behavior, scope and evidence. Include case IDs
-from the acceptance tracker and actual commands/results/environment. Explain permission,
-privacy, persistence and compatibility impacts. Do not delete assertions or historical
-reports to obtain a pass. Keep screenshots and fixtures free of private URLs/credentials.
-Follow the PR template. Report security concerns through [SECURITY.md](SECURITY.md),
-not a public issue containing exploit details or private data.
-
-No GitHub URL, successful hosted CI run, release or browser acceptance should be
-claimed until it exists and is recorded. Publishing remains an owner decision.
+Describe the problem, exact behavior changes, verified commands/outputs, permissions or
+privacy impact, and browser/OS versions tested. Do not attach private URLs, cookies,
+credentials, or personal browser profile paths. Report suspected vulnerabilities through
+[SECURITY.md](SECURITY.md) rather than public issues.

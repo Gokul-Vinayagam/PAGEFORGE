@@ -38,19 +38,18 @@ SOFTWARE.
 
 ## Dependency review
 
-The v0.5.0 lockfile declares **26 runtime dependencies** across React, Noble hashes, CodeMirror 6 + Lezer CSS/JS parsers, and local FFmpeg WebAssembly tooling:
+The v0.5.0 lockfile declares **26 runtime entries** across React, Noble hashes, CodeMirror 6 + Lezer CSS/JS parsers, and local FFmpeg WASM packages (`25 MIT` + `1 GPL-2.0-or-later` `@ffmpeg/core@0.12.10`). At runtime inside `dist/`, PageForge bundles the MIT JS packages and copies `ffmpeg-core.js` + `ffmpeg-core.wasm` from `@ffmpeg/core@0.12.10`.
 
-- **25 runtime packages are MIT**: `@codemirror/*`, `@lezer/*`, `@marijn/find-cluster-break`, `crelt`, `style-mod`, `w3c-keyname`, `@ffmpeg/ffmpeg`, `@ffmpeg/util`, `@ffmpeg/types`, `@noble/hashes`, `react`, `react-dom`, and `scheduler`.
-- **1 runtime package is `GPL-2.0-or-later`**: `@ffmpeg/core` 0.12.10, copied as standalone worker WebAssembly assets (`dist/ffmpeg/ffmpeg-core.js` and `dist/ffmpeg/ffmpeg-core.wasm`) and dynamically loaded on user demand inside the isolated remux worker.
+Forensic binary inspection ([FFMPEG-LICENSING.md](FFMPEG-LICENSING.md)) confirms that `ffmpeg-core.wasm` (`32,232,419` bytes, FFmpeg `5.1.4`) was compiled with `--enable-gpl --enable-libx264 --enable-libx265`, triggering **GNU GPL v2.0+** license obligations when distributing compiled extension ZIPs containing `dist/ffmpeg/`:
 
-All installed runtime notices are collected in
-[THIRD-PARTY-NOTICES.txt](../public/THIRD-PARTY-NOTICES.txt), which Vite copies into
-both `dist/` and the packaged extension ZIP. **Important legal notice:** while PageForge source code is proposed for MIT licensing, distributing the bundled GPL-2.0-or-later `@ffmpeg/core` WASM binary triggers GPLv2+ distribution compliance requirements (or keeping `@ffmpeg/core` out of core store bundles / documenting corresponding source availability). Confirm legal distribution choice before public release.
+- The source repository and `pageforge-source.zip` do **not** ship compiled WASM binaries.
+- Verbatim **GNU GPL v2.0** text and exact FFmpeg build provenance have been added to [THIRD-PARTY-NOTICES.txt](../public/THIRD-PARTY-NOTICES.txt) because `@ffmpeg/core@0.12.10` omitted a standalone `LICENSE` file in npm.
+- Distributing `pageforge-extension.zip` publicly still requires Section 3 Corresponding Source compliance (or adopting Dual-Distribution / a custom LGPLv2.1 `-c copy` WASM build as detailed in [FFMPEG-LICENSING.md](FFMPEG-LICENSING.md)).
 
-The [complete lockfile metadata inventory](dependency-licenses.json) covers **223**
-entries, including optional development/platform packages: **175** `MIT`, **19** `Apache-2.0`,
-**12** `MPL-2.0`, **6** `BSD-2-Clause`, **6** `ISC`, **2** `BSD-3-Clause`,
-**2** `BlueOak-1.0.0`, and **1** `GPL-2.0-or-later`. None lacks a license field.
+The cleaned [lockfile metadata inventory](dependency-licenses.json) covers **223**
+entries: **175** `MIT`, **19** `Apache-2.0`, **12** `MPL-2.0`, **6** `BSD-2-Clause`,
+**6** `ISC`, **2** `BSD-3-Clause`, **2** `BlueOak-1.0.0`, and **1** `GPL-2.0-or-later`.
+None lacks a license field.
 when redistributing tool binaries, copied helper code or node_modules. Source archives
 exclude node_modules. Preserve each redistributed component's license and NOTICE
 files, and review file/source obligations before copying code under different terms.
