@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import { Popup } from './popup';
 import { Options } from './options';
 import { Blocker } from './blocker';
+import { PageEditor } from './editor';
+import { ScriptsPage } from './scripts';
 import { Downloads } from './downloads';
 import { Notice } from './components';
 import { isExtension, useSettings } from './use-settings';
@@ -35,6 +37,10 @@ function App(): ReactNode {
       )}
       {page === 'blocker' ? (
         <Blocker settings={settings} />
+      ) : page === 'editor' ? (
+        <PageEditor settings={settings} />
+      ) : page === 'scripts' ? (
+        <ScriptsPage />
       ) : page === 'options' ? (
         <Options settings={settings} />
       ) : page === 'downloads' ? (

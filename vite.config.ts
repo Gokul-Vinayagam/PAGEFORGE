@@ -13,6 +13,8 @@ export default defineConfig({
         options: resolve('options.html'),
         downloads: resolve('downloads.html'),
         blocker: resolve('blocker.html'),
+        editor: resolve('editor.html'),
+        scripts: resolve('scripts.html'),
         offscreen: resolve('offscreen.html'),
         background: resolve('src/background/index.ts'),
       },

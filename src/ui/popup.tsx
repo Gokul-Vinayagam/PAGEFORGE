@@ -1,4 +1,5 @@
 import { BlockerPopup } from './blocker-popup';
+import { OneClickPopup } from './oneclick-popup';
 import { integrationCall } from './integration-client';
 import { Icon } from './icon';
 import { useEffect, useState } from 'react';
@@ -47,6 +48,25 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
     setNotice('');
     try {
       setNotice(await request({ type: 'panel:open' }));
+    } catch (error) {
+      setFailed(true);
+      setNotice(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function openEditorPicker(): Promise<void> {
+    setBusy(true);
+    setFailed(false);
+    setNotice('');
+    try {
+      const reply = (await chrome.runtime.sendMessage({
+        target: 'editor',
+        type: 'open-picker',
+      })) as { ok?: boolean; result?: { message?: string }; error?: string };
+      if (!reply?.ok) throw new Error(reply?.error ?? 'Could not open Page Editor.');
+      setNotice(reply.result?.message ?? 'Page Editor opened on this tab.');
     } catch (error) {
       setFailed(true);
       setNotice(errorMessage(error));
@@ -118,7 +138,24 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
       >
         Grab all links
       </button>
+      <button
+        className="secondary full"
+        disabled={busy || !settings.enabled || Boolean(restriction) || !isExtension}
+        onClick={() => {
+          void openEditorPicker();
+        }}
+      >
+        Visual page editor
+      </button>
       <BlockerPopup disabled={!settings.enabled || Boolean(restriction)} />
+      <OneClickPopup
+        disabled={!settings.enabled || Boolean(restriction)}
+        host={
+          site !== 'Current tab' && site !== 'Browser page' && site !== 'Unavailable page'
+            ? site
+            : ''
+        }
+      />
       <Notice message={notice} error={failed} />
       <div className="section-label">
         <h2>YOUR TOOLKIT</h2>
@@ -139,13 +176,20 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
           <strong>Blocker</strong>
           <small>Phase 04 · Available</small>
         </a>
-        <div className="tool planned">
+        <a href="editor.html" target="_blank" className="tool">
           <span>
             <Icon name="target" />
           </span>
           <strong>Page editor</strong>
-          <small>Phase 05 · Planned</small>
-        </div>
+          <small>Phase 05 · Available</small>
+        </a>
+        <a href="scripts.html" target="_blank" className="tool">
+          <span>
+            <Icon name="code" />
+          </span>
+          <strong>Scripts &amp; CSS</strong>
+          <small>Phase 05 · Available</small>
+        </a>
         <div className="tool planned">
           <span>
             <Icon name="play" />

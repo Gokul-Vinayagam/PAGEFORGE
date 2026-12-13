@@ -30,6 +30,9 @@ describe('production manifest contract', () => {
       'downloads.open',
       'webRequest',
       'contentSettings',
+      'tabs',
+      'userScripts',
+      'nativeMessaging',
     ]);
     expect(manifest.optional_host_permissions).toEqual(['http://*/*', 'https://*/*']);
     expect(manifest.content_security_policy.extension_pages).toContain("worker-src 'self'");

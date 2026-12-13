@@ -60,6 +60,14 @@ export function PageLayout({
             <Icon name="shield" />
             <span>Blocker</span>
           </a>
+          <a href="editor.html" aria-current={page === 'editor' ? 'page' : undefined}>
+            <Icon name="target" />
+            <span>Page Editor</span>
+          </a>
+          <a href="scripts.html" aria-current={page === 'scripts' ? 'page' : undefined}>
+            <Icon name="code" />
+            <span>Scripts &amp; CSS</span>
+          </a>
           <a href="options.html" aria-current={page === 'options' ? 'page' : undefined}>
             <Icon name="settings" /> <span>Settings</span>
           </a>

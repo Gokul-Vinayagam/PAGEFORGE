@@ -38,8 +38,19 @@
     "alarms",
     "downloads.open",
     "webRequest",
-    "contentSettings"
+    "contentSettings",
+    "tabs",
+    "userScripts",
+    "nativeMessaging"
   ],
+  "commands": {
+    "command-palette": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+K"
+      },
+      "description": "Open PageForge command palette"
+    }
+  },
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "declarative_net_request": {
     "rule_resources": [

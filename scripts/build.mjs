@@ -32,3 +32,33 @@ await build({
     },
   },
 });
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    target: 'chrome120',
+    lib: {
+      entry: resolve('src/editor/page/index.ts'),
+      name: 'PageForgeEditor',
+      formats: ['iife'],
+      fileName: () => 'editor-content.js',
+    },
+  },
+});
+
+await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    emptyOutDir: false,
+    target: 'chrome120',
+    lib: {
+      entry: resolve('src/oneclick/page.ts'),
+      name: 'PageForgeTools',
+      formats: ['iife'],
+      fileName: () => 'tools-content.js',
+    },
+  },
+});
