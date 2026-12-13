@@ -34,7 +34,7 @@ global command-palette shortcut.
 
 ## Rights and distribution
 
-Original code and new branding: **Copyright © 2026 GokulTechster. All Rights Reserved.**
+Original code and new branding: **Copyright © 2026 Gokul-Vinayagam. All Rights Reserved.**
 File-specific licenses and third-party notices remain intact. No public use grant is
 inferred from these notes.
 

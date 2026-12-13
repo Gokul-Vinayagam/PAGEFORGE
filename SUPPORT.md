@@ -1,7 +1,7 @@
 # Support and issue reporting
 
 There is no public release, support SLA or confirmed live issue tracker in this
-local review package. The proposed repository is `GokulTechster/PageForge`; creation
+local review package. The proposed repository is `Gokul-Vinayagam/PAGEFORGE`; creation
 and publication still require owner approval.
 
 Once the owner enables GitHub Issues, use the included bug report or feature request

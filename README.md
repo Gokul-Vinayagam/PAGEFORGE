@@ -48,25 +48,25 @@ or inventing activity. Screenshots illustrate the interface, not complete accept
 
 ### Downloads, with room to inspect the details
 
-![Actual PageForge Downloads workspace, idle state](docs/screenshots/downloads.png)
+![Actual PageForge Downloads workspace, idle state](docs/assets/screenshots/downloads.png)
 
 Add a URL, choose connections and decide whether that URL may persist for restart.
 Private URLs default to the current session. Saved bytes and checkpoints stay in
 local browser storage until you remove them.
 
-| Media & streams                                                        | Scripts & CSS                                                                                    |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| ![Actual media workspace with monitor off](docs/screenshots/media.png) | ![Actual CodeMirror workspace with userscript permission guidance](docs/screenshots/scripts.png) |
-| Monitoring begins only when enabled. Encrypted streams are refused.    | Inspect scripts and grant access before enabling them.                                           |
+| Media & streams                                                               | Scripts & CSS                                                                                           |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| ![Actual media workspace with monitor off](docs/assets/screenshots/media.png) | ![Actual CodeMirror workspace with userscript permission guidance](docs/assets/screenshots/scripts.png) |
+| Monitoring begins only when enabled. Encrypted streams are refused.           | Inspect scripts and grant access before enabling them.                                                  |
 
 <details>
 <summary>See filter diagnostics and Power Tools</summary>
 
-![Actual blocker rejection of an unsupported redirect rule](docs/screenshots/blocker.png)
+![Actual blocker rejection of an unsupported redirect rule](docs/assets/screenshots/blocker.png)
 
 Unsupported filter syntax is surfaced rather than silently treated as protection.
 
-![Actual URL cleaner and per-site User-Agent controls](docs/screenshots/tools.png)
+![Actual URL cleaner and per-site User-Agent controls](docs/assets/screenshots/tools.png)
 
 Tracking cleanup and network overrides remain separate, opt-in controls.
 
@@ -212,7 +212,7 @@ workflow exists; no hosted run or passing badge is claimed.
 
 ## Rights, dependencies and release status
 
-**Copyright © 2026 GokulTechster. All Rights Reserved.** Original PageForge code,
+**Copyright © 2026 Gokul-Vinayagam. All Rights Reserved.** Original PageForge code,
 documentation and new branding are covered by [LICENSE](LICENSE), except where
 separate notices apply. This is not an open-source license grant.
 

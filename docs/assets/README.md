@@ -29,3 +29,7 @@ Original screenshots remain at [../screenshots/](../screenshots/) with their
 Original new branding follows the proprietary [LICENSE](../../LICENSE), subject to
 applicable law. Browser and third-party product names remain their respective owners'
 marks. No affiliation or endorsement is claimed.
+
+Publication copies of the five supplied screenshots are in `screenshots/`. They
+are byte-identical to the preserved originals in `docs/screenshots/`. The owner
+name on repository artwork is Gokul-Vinayagam; runtime icons are unchanged.

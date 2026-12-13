@@ -1,21 +1,19 @@
 {
-  "owner": "GokulTechster",
-  "repository": "PageForge",
+  "owner": "Gokul-Vinayagam",
+  "repository": "PAGEFORGE",
   "visibility": "public",
-  "status": "proposed-not-created",
-  "description": "Privacy-first Chrome and Edge toolkit for downloads, page editing, media and browser tools. Local processing. No telemetry.",
+  "status": "public-source-publication-authorized",
+  "description": "PageForge \u2014 A privacy-first, all-in-one browser productivity extension.",
   "topics": [
+    "browser-extension",
     "chrome-extension",
     "edge-extension",
     "manifest-v3",
-    "typescript",
-    "react",
-    "privacy",
-    "download-manager",
-    "browser-productivity",
-    "page-editor"
+    "privacy-first",
+    "productivity",
+    "typescript"
   ],
   "socialPreview": "docs/assets/social-preview.png",
-  "publicationApproval": false,
+  "publicationApproval": true,
   "binaryDistributionApproval": false
 }

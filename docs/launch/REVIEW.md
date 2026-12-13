@@ -1,3 +1,8 @@
+> **Follow-up:** The owner corrected the GitHub/copyright name to Gokul-Vinayagam
+> and authorized source-only publication on 2026-12-14. The original review commit
+> and its history remain intact. New owner corrections live in a descendant branch.
+> The report below records the earlier review, not current remote publication status.
+
 # PageForge launch review
 
 Prepared 2026-12-13 (Asia/Kolkata). **Local review only. No publication performed.**
@@ -6,9 +11,9 @@ Prepared 2026-12-13 (Asia/Kolkata). **Local review only. No publication performe
 
 - [README](../../README.md), original [hero](../assets/hero.svg), [social card](../assets/social-preview.png), [identity](../assets/identity.svg), feature and architecture illustrations.
 - Five actual screenshots supplied with the source, preserved byte-for-byte. No fabricated screen, transfer, benchmark or demo video.
-- [LICENSE](../../LICENSE): Copyright © 2026 GokulTechster. All Rights Reserved, with file-specific and third-party exceptions.
+- [LICENSE](../../LICENSE): Copyright © 2026 Gokul-Vinayagam. All Rights Reserved, with file-specific and third-party exceptions.
 - [Permissions](../PERMISSIONS.md), [privacy](../PRIVACY.md), [architecture](../ARCHITECTURE.md), [support](../../SUPPORT.md), contribution policy and release notes.
-- [GitHub metadata](../GITHUB-LAUNCH.md) for the proposed `GokulTechster/PageForge` public repository.
+- [GitHub metadata](../GITHUB-LAUNCH.md) for the proposed `Gokul-Vinayagam/PAGEFORGE` public repository.
 - Complete source and original Git history in the review archive; exact commit and file hashes are recorded in its accompanying delivery manifest.
 
 ## Source preservation

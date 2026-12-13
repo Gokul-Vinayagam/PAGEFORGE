@@ -2,7 +2,7 @@
 
 PageForge's original code is proprietary. [LICENSE](LICENSE) grants no general
 right to modify or redistribute it. Please obtain written permission from
-GokulTechster before preparing or submitting code changes. This guide is not a
+Gokul-Vinayagam before preparing or submitting code changes. This guide is not a
 contributor license agreement and does not silently assign contributors' rights.
 
 ## Reports and discussion

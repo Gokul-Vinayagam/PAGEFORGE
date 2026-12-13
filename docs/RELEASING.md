@@ -1,8 +1,15 @@
+> **Owner decision — 2026-12-14:** Source publication to
+> `Gokul-Vinayagam/PAGEFORGE` is authorized. The owner created the public repository.
+> Remaining human browser acceptance does not block this clearly labeled source
+> preview. The FFmpeg binary hold, prior-notice exceptions and separate binary/store
+> distribution approvals remain. Earlier review gates below are retained as history;
+> check the live repository and release draft for actual publication status.
+
 # Release gates — v0.5.0
 
 **State: local source review. No public repository, push, tag, release or store
 submission has been performed by this preparation.** Target after explicit approval:
-`https://github.com/GokulTechster/PageForge`, preferred visibility Public.
+`https://github.com/Gokul-Vinayagam/PAGEFORGE`, preferred visibility Public.
 
 ## Gate 1 — review the source presentation
 
