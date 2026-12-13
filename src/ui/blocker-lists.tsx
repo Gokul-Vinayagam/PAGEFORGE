@@ -6,6 +6,7 @@ import { listUrl } from '../blocker/config';
 import { hostPattern } from '../downloads/input';
 import type { BlockerConfig, Group, ParsedList } from '../blocker/types';
 import { isExtension } from './use-settings';
+import { ensurePermissions } from '../shared/permissions';
 import { blockerCall } from './blocker-client';
 export function BlockerLists({
   config,
@@ -124,7 +125,7 @@ export function BlockerLists({
           void attempt(async () => {
             const url = listUrl(source);
             // Request occurs immediately in the click; the coordinator still checks never-touch before fetch.
-            if (!(await chrome.permissions.request({ origins: [hostPattern(url)] })))
+            if (!(await ensurePermissions({ origins: [hostPattern(url)] })))
               throw new Error('List host permission declined.');
             await blockerCall('check-list-url', { url });
             const downloaded = await fetchList(url);

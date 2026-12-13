@@ -465,3 +465,205 @@ test('blocker starter rulesets stay disabled by default, toggle explicitly, and 
     })),
   ).toEqual({ rulesets: [], dynamic: [] });
 });
+
+test('download fallbacks, zero-byte empty hash, and mismatched SHA-256 behave safely', async () => {
+  test.setTimeout(60000);
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+
+  for (const mode of ['ignore', 'unknown', 'reject', 'head-405', 'late-ignore']) {
+    await page
+      .getByLabel('File URL', { exact: true })
+      .fill(`http://127.0.0.1:4180/file?size=131072&mode=${mode}&key=e2e-${mode}`);
+    await page.getByLabel('Compute SHA-256').check();
+    await page.getByRole('button', { name: 'Add download', exact: true }).click();
+    const row = page.getByRole('article').first();
+    await expect(row).toHaveAttribute('data-status', 'completed', { timeout: 15000 });
+    await expect(row.locator('.checksum code')).toHaveText(/^[0-9a-f]{64}$/u);
+    await row.getByRole('button', { name: 'Remove local copy' }).click();
+    await expect(page.getByRole('article')).toHaveCount(0);
+  }
+
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=0&key=e2e-empty');
+  await page.getByLabel('Compute SHA-256').check();
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  let row = page.getByRole('article').first();
+  await expect(row).toHaveAttribute('data-status', 'completed', { timeout: 15000 });
+  await expect(row.locator('.checksum code')).toHaveText(
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+  );
+  await row.getByRole('button', { name: 'Remove local copy' }).click();
+
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=65536&mode=late-416&key=e2e-416');
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  row = page.getByRole('article').first();
+  await expect(row).toHaveAttribute('data-status', 'failed', { timeout: 15000 });
+  await row.getByRole('button', { name: 'Remove local copy' }).click();
+
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=4096&key=e2e-badhash');
+  await page.getByLabel('Compute SHA-256').check();
+  await page.getByLabel('Expected SHA-256').fill('0'.repeat(64));
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  row = page.getByRole('article').first();
+  await expect(row).toHaveAttribute('data-status', 'failed', { timeout: 15000 });
+  await expect(row.getByRole('button', { name: 'Save to folder' })).toHaveCount(0);
+  await expect(row).toContainText('SHA-256 mismatch');
+});
+
+test('validator change on resume restarts cleanly and private URLs redact across restart', async () => {
+  test.setTimeout(60000);
+  let page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await page.getByLabel('Global limit').fill('512');
+  await page.getByRole('button', { name: 'Apply limits' }).click();
+  await expect(page.getByRole('status')).toHaveText('Global download limits saved.');
+
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=8388608&mode=slow&key=e2e-v2');
+  await page.getByLabel('Remember URL for restart').check();
+  await page.getByLabel('Compute SHA-256').check();
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  const row = page.getByRole('article').first();
+  await expect(row).toHaveAttribute('data-status', 'downloading');
+  await expect
+    .poll(async () => (await row.textContent()) ?? '', { timeout: 15000 })
+    .toMatch(/\d+ (?:KiB|MiB)/u);
+  await row.getByRole('button', { name: 'Pause' }).click();
+  await expect(row).toHaveAttribute('data-status', 'paused');
+
+  const control = await context.newPage();
+  await control.goto('http://127.0.0.1:4180/control?key=e2e-v2&version=2');
+  await control.close();
+  await page.getByLabel('Global limit').fill('0');
+  await page.getByRole('button', { name: 'Apply limits' }).click();
+  await row.getByRole('button', { name: 'Resume' }).click();
+  await expect(row).toHaveAttribute('data-status', 'completed', { timeout: 20000 });
+  const v2Hash = (await row.locator('.checksum code').textContent())?.trim();
+  await row.getByRole('button', { name: 'Remove local copy' }).click();
+
+  await page
+    .getByLabel('File URL', { exact: true })
+    .fill('http://127.0.0.1:4180/file?size=4096&key=e2e-private&token=secret-abc');
+  await page.getByLabel('Remember URL for restart').uncheck();
+  await page.getByRole('button', { name: 'Add download', exact: true }).click();
+  await expect(page.getByRole('article').first()).toHaveAttribute('data-status', 'completed', {
+    timeout: 15000,
+  });
+
+  const idbJson = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const req = indexedDB.open('pageforge-downloads-v1');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const list = await new Promise<unknown>((resolve) => {
+      const r = db.transaction('jobs').objectStore('jobs').getAll();
+      r.onsuccess = () => resolve(r.result);
+    });
+    db.close();
+    return JSON.stringify(list);
+  });
+  expect(idbJson).not.toContain('secret-abc');
+  expect(v2Hash).toMatch(/^[0-9a-f]{64}$/u);
+
+  await context.close();
+  await launch();
+  page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await expect(page.getByRole('article')).toHaveAttribute('data-status', 'completed');
+});
+
+test('popup protection and main-frame domain blocklist enforce and undo cleans up without race', async () => {
+  const dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await dashboard.getByLabel('Global protection').check();
+  await dashboard.getByLabel('Popup protection').check();
+  await dashboard.getByText('Sites, exceptions & troubleshooting', { exact: true }).click();
+  await dashboard.getByLabel('Cosmetic sites', { exact: true }).fill('127.0.0.1');
+  await dashboard.getByLabel('Popup protected sites (exact hostnames)').fill('127.0.0.1');
+  await dashboard.getByLabel('Blocked domains (includes navigations)').fill('blocked-nav.test');
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+
+  const popupSetting = await worker.evaluate(() =>
+    chrome.contentSettings.popups.get({ primaryUrl: 'http://127.0.0.1/' }),
+  );
+  expect(popupSetting.setting).toBe('block');
+
+  const navPage = await context.newPage();
+  await expect(navPage.goto('http://blocked-nav.test/')).rejects.toThrow(/ERR_BLOCKED_BY_CLIENT/u);
+  await navPage.close();
+
+  const cosmeticPage = await context.newPage();
+  await cosmeticPage.goto('http://127.0.0.1:4179/');
+  await worker.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'http://127.0.0.1:4179/*' });
+    if (tab?.id === undefined) throw new Error('Tab missing');
+    await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      files: ['blocker-content.js'],
+      world: 'ISOLATED',
+    });
+    await chrome.tabs.sendMessage(tab.id, { target: 'blocker-page', type: 'zap' });
+  });
+  await expect(cosmeticPage.locator('pageforge-blocker-ui')).toHaveCount(1);
+  await cosmeticPage.locator('#unchanged').click();
+  await cosmeticPage
+    .locator('pageforge-blocker-ui')
+    .getByRole('button', { name: 'Preview hide' })
+    .click();
+  await expect(cosmeticPage.locator('#unchanged')).toBeHidden();
+  await cosmeticPage
+    .locator('pageforge-blocker-ui')
+    .getByRole('button', { name: 'Hide permanently' })
+    .click();
+  await expect(cosmeticPage.locator('pageforge-blocker-ui').getByRole('status')).toContainText(
+    'Rule saved',
+  );
+  await cosmeticPage
+    .locator('pageforge-blocker-ui')
+    .getByRole('button', { name: 'Undo', exact: true })
+    .click();
+  await expect(cosmeticPage.locator('#unchanged')).toBeVisible();
+  await cosmeticPage.waitForTimeout(400);
+  await expect(cosmeticPage.locator('#unchanged')).toBeVisible();
+});
+
+test('queue concurrency, pause all, and host grants render consistently', async () => {
+  test.setTimeout(45000);
+  const manager = await context.newPage();
+  await manager.goto(`chrome-extension://${extensionId}/downloads.html`);
+  await manager.getByText('Granted download hosts', { exact: true }).click();
+  await expect(manager.locator('.download-grants')).toContainText('http://127.0.0.1/*');
+
+  await manager.getByLabel('Global limit').fill('512');
+  await manager.getByRole('button', { name: 'Apply limits' }).click();
+  await manager.getByText('Download integration & queue settings', { exact: true }).click();
+  await manager.getByLabel('Concurrent downloads').fill('1');
+  await manager.getByRole('button', { name: 'Save integration settings' }).click();
+  await expect(manager.getByRole('status')).toHaveText('Integration settings saved.');
+
+  await manager.getByText('Batch URLs & grabbed links', { exact: true }).click();
+  await manager
+    .getByLabel('URLs or numeric patterns')
+    .fill(
+      'http://127.0.0.1:4180/file?size=8388608&mode=slow&key=queue-1\nhttp://127.0.0.1:4180/file?size=8388608&mode=slow&key=queue-2',
+    );
+  await manager.getByRole('button', { name: 'Preview batch' }).click();
+  await manager.getByRole('button', { name: 'Add selected to queue' }).click();
+  await expect(manager.getByRole('article')).toHaveCount(2);
+  await expect(manager.locator('article[data-status="downloading"]')).toHaveCount(1, {
+    timeout: 15000,
+  });
+  await manager.getByRole('button', { name: 'Pause all', exact: true }).click();
+  await expect(manager.locator('article[data-status="downloading"]')).toHaveCount(0, {
+    timeout: 15000,
+  });
+});

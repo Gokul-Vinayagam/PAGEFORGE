@@ -227,3 +227,34 @@ it('keeps starter rulesets disabled by default and after restart when protection
     expect.objectContaining({ addRules: [] }),
   );
 });
+
+it('skips refreshing originating tab when zapper removes a saved selector on Undo', async () => {
+  const config = defaults();
+  config.enabled = true;
+  config.cosmetic = true;
+  config.cosmeticSites = ['news.example'];
+  config.custom = 'news.example##.sponsored-card';
+  await storeConfig(config);
+  fake.tabs.query.mockResolvedValueOnce([
+    { id: 1, url: 'https://news.example/article' },
+    { id: 2, url: 'https://news.example/other' },
+  ]);
+  await blockerRoute(
+    { type: 'remove-selector', selector: '.sponsored-card' },
+    {
+      id: 'testextension',
+      url: 'https://news.example/article',
+      tab: { id: 1 } as chrome.tabs.Tab,
+      frameId: 0,
+    },
+  );
+  expect((await storeConfig()).custom).toBe('');
+  expect(fake.tabs.sendMessage).not.toHaveBeenCalledWith(1, {
+    target: 'blocker-page',
+    type: 'refresh',
+  });
+  expect(fake.tabs.sendMessage).toHaveBeenCalledWith(2, {
+    target: 'blocker-page',
+    type: 'refresh',
+  });
+});

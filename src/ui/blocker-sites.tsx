@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import type { BlockerConfig, BlockerStatus } from '../blocker/types';
 import { domainList } from '../blocker/config';
 import { isExtension } from './use-settings';
+import { ensurePermissions } from '../shared/permissions';
 import { blockerCall } from './blocker-client';
 export function BlockerSites({
   config,
@@ -88,7 +89,7 @@ export function BlockerSites({
           onClick={() => {
             void run(async () => {
               const d = oneDomain();
-              if (!(await chrome.permissions.request({ permissions: ['alarms'] })))
+              if (!(await ensurePermissions({ permissions: ['alarms'] })))
                 throw new Error('Automatic restoration needs alarms permission.');
               const s = await blockerCall<BlockerStatus>('pause', { domain: d });
               setStatus(s);

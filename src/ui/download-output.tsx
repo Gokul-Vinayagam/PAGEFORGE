@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { browserOutput } from '../downloads/output';
+import { ensurePermissions } from '../shared/permissions';
 export function DownloadOutput({
   id,
   refresh,
@@ -16,9 +17,18 @@ export function DownloadOutput({
     void browserOutput(id)
       .then(setDownloadId)
       .catch(() => undefined);
-    void chrome.permissions
-      .contains({ permissions: ['downloads.open', 'downloads'] })
-      .then(setCanOpen);
+    const check = (): void => {
+      void chrome.permissions
+        .contains({ permissions: ['downloads.open', 'downloads'] })
+        .then(setCanOpen);
+    };
+    check();
+    chrome.permissions.onAdded.addListener(check);
+    chrome.permissions.onRemoved.addListener(check);
+    return () => {
+      chrome.permissions.onAdded.removeListener(check);
+      chrome.permissions.onRemoved.removeListener(check);
+    };
   }, [id, refresh]);
   if (downloadId === null)
     return (
@@ -57,7 +67,7 @@ export function DownloadOutput({
           className="secondary"
           onClick={() => {
             void run(async () => {
-              const allowed = await chrome.permissions.request({
+              const allowed = await ensurePermissions({
                 permissions: ['downloads.open', 'downloads'],
               });
               setCanOpen(allowed);

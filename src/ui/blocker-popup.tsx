@@ -5,9 +5,12 @@ import { isExtension } from './use-settings';
 import type { MatchSnapshot } from '../blocker/types';
 export function BlockerPopup({ disabled }: { disabled: boolean }): ReactNode {
   const [message, setMessage] = useState(''),
+    [error, setError] = useState(false),
     [busy, setBusy] = useState(false);
   async function action(type: string): Promise<void> {
     setBusy(true);
+    setError(false);
+    setMessage('');
     try {
       const result = await blockerCall<
         MatchSnapshot & {
@@ -26,6 +29,7 @@ export function BlockerPopup({ disabled }: { disabled: boolean }): ReactNode {
             : (result.message ?? 'Site exception updated. Reload the website.'),
       );
     } catch (e) {
+      setError(true);
       setMessage(e instanceof Error ? e.message : 'Action unavailable.');
     } finally {
       setBusy(false);
@@ -59,7 +63,7 @@ export function BlockerPopup({ disabled }: { disabled: boolean }): ReactNode {
         ))}
       </div>
       {message && (
-        <p role="status" className="notice">
+        <p role={error ? 'alert' : 'status'} className={`notice ${error ? 'error' : ''}`}>
           {message}
         </p>
       )}

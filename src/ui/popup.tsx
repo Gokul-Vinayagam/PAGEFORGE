@@ -102,6 +102,8 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
         onClick={() => {
           void (async () => {
             setBusy(true);
+            setFailed(false);
+            setNotice('');
             try {
               await integrationCall({ type: 'scan' });
               setNotice('Links collected. Choose downloads in the manager.');

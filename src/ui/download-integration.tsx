@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { integrationDefaults, parseIntegration } from '../integration/settings';
 import type { IntegrationSettings } from '../integration/settings';
 import { integrationCall } from './integration-client';
+import { ensurePermissions } from '../shared/permissions';
 import { isExtension } from './use-settings';
 function localDate(value: number | null): string {
   if (value === null) return '';
@@ -45,7 +46,7 @@ export function DownloadIntegration({
             if (parsed.contextMenu) permissions.push('contextMenus');
             if (parsed.retryFailed || parsed.startAt !== null || parsed.stopAt !== null)
               permissions.push('alarms');
-            if (permissions.length && !(await chrome.permissions.request({ permissions })))
+            if (permissions.length && !(await ensurePermissions({ permissions })))
               throw new Error('Optional permission declined; settings were not changed.');
             await integrationCall({ type: 'settings', settings: parsed });
             return 'Integration settings saved.';
@@ -151,9 +152,10 @@ export function DownloadIntegration({
             <input
               type="datetime-local"
               value={localDate(settings.startAt)}
-              onChange={(e) =>
-                update('startAt', e.target.value ? new Date(e.target.value).getTime() : null)
-              }
+              onChange={(e) => {
+                const ms = e.target.value ? Date.parse(e.target.value) : NaN;
+                update('startAt', Number.isFinite(ms) ? ms : null);
+              }}
             />
           </label>
           <label>
@@ -161,9 +163,10 @@ export function DownloadIntegration({
             <input
               type="datetime-local"
               value={localDate(settings.stopAt)}
-              onChange={(e) =>
-                update('stopAt', e.target.value ? new Date(e.target.value).getTime() : null)
-              }
+              onChange={(e) => {
+                const ms = e.target.value ? Date.parse(e.target.value) : NaN;
+                update('stopAt', Number.isFinite(ms) ? ms : null);
+              }}
             />
           </label>
         </div>

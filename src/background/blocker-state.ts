@@ -86,17 +86,21 @@ async function contentRegistration(config: BlockerConfig, never: string[]): Prom
       },
     ]);
 }
-export async function notifyPages(): Promise<void> {
+export async function notifyPages(skipTabId?: number): Promise<void> {
   const tabs = await chrome.tabs.query({});
   await Promise.allSettled(
     tabs.flatMap((t) =>
-      t.id === undefined
+      t.id === undefined || t.id === skipTabId
         ? []
         : [chrome.tabs.sendMessage(t.id, { target: 'blocker-page', type: 'refresh' })],
     ),
   );
 }
-export async function applyBlocker(raw: unknown, persist = true): Promise<BlockerStatus> {
+export async function applyBlocker(
+  raw: unknown,
+  persist = true,
+  skipRefreshTabId?: number,
+): Promise<BlockerStatus> {
   const config = parseConfig(raw),
     old = await storeConfig(),
     shared = await readSettings(),
@@ -132,7 +136,7 @@ export async function applyBlocker(raw: unknown, persist = true): Promise<Blocke
       await chrome.declarativeNetRequest.setExtensionActionOptions({
         displayActionCountAsBadgeText: config.enabled && config.network,
       });
-    await notifyPages();
+    await notifyPages(skipRefreshTabId);
     lastBlockerError = '';
   } catch (e) {
     lastBlockerError = e instanceof Error ? e.message : 'Blocker update failed.';

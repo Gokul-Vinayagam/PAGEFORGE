@@ -6,6 +6,7 @@ import type { FoundLink } from '../integration/links';
 import { hostPattern } from '../downloads/input';
 import { integrationCall } from './integration-client';
 import { isExtension } from './use-settings';
+import { ensurePermissions } from '../shared/permissions';
 import { bytes } from './download-format';
 export function DownloadBatch({
   found,
@@ -132,7 +133,7 @@ export function DownloadBatch({
               void run(async () => {
                 const urls = [...selected];
                 const origins = [...new Set(urls.map(hostPattern))];
-                if (!(await chrome.permissions.request({ origins })))
+                if (!(await ensurePermissions({ origins })))
                   throw new Error('Host access declined. No batch was added.');
                 const result = await integrationCall({
                   type: 'batch',

@@ -4,6 +4,7 @@ import { hostPattern } from '../downloads/input';
 import { pageRestriction } from '../shared/site-policy';
 import type { Settings } from '../shared/settings';
 import { isExtension } from './use-settings';
+import { ensurePermissions } from '../shared/permissions';
 export function DownloadGrants({
   settings,
   run,
@@ -17,7 +18,17 @@ export function DownloadGrants({
     setOrigins((await chrome.permissions.getAll()).origins ?? []);
   }
   useEffect(() => {
-    if (isExtension) void refresh();
+    if (!isExtension) return;
+    void refresh();
+    const onChange = (): void => {
+      void refresh();
+    };
+    chrome.permissions.onAdded.addListener(onChange);
+    chrome.permissions.onRemoved.addListener(onChange);
+    return () => {
+      chrome.permissions.onAdded.removeListener(onChange);
+      chrome.permissions.onRemoved.removeListener(onChange);
+    };
   }, []);
   return (
     <details className="card download-grants">
@@ -29,7 +40,7 @@ export function DownloadGrants({
             const origin = hostPattern(url),
               reason = pageRestriction(url, settings.neverTouch);
             if (reason) throw new Error(reason);
-            if (!(await chrome.permissions.request({ origins: [origin] })))
+            if (!(await ensurePermissions({ origins: [origin] })))
               throw new Error('Host access declined.');
             await refresh();
             setUrl('');

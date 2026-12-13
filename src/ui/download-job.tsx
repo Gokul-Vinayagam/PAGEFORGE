@@ -7,6 +7,7 @@ import { saveToFolder, saveWithBrowser } from '../downloads/export';
 import { SMALL_FILE_LIMIT } from '../downloads/types';
 import type { JobView } from '../downloads/types';
 import { callDownloads } from './download-client';
+import { ensurePermissions } from '../shared/permissions';
 import { bytes, eta } from './download-format';
 
 export function DownloadRow({
@@ -23,14 +24,14 @@ export function DownloadRow({
   const size = job.source?.size ?? null;
   async function act(action: () => Promise<string>): Promise<void> {
     setBusy(true);
-    await run(action);
-    setBusy(false);
+    try {
+      await run(action);
+    } finally {
+      setBusy(false);
+    }
   }
   async function command(type: 'pause' | 'resume' | 'cancel' | 'remove'): Promise<string> {
-    if (
-      type === 'resume' &&
-      !(await chrome.permissions.request({ origins: [hostPattern(job.url)] }))
-    )
+    if (type === 'resume' && !(await ensurePermissions({ origins: [hostPattern(job.url)] })))
       throw new Error('Host access was declined.');
     await callDownloads({ type, id: job.id });
     return type === 'remove'
@@ -168,7 +169,7 @@ export function DownloadRow({
             disabled={busy}
             onClick={() => {
               void act(async () => {
-                if (!(await chrome.permissions.request({ permissions: ['downloads'] })))
+                if (!(await ensurePermissions({ permissions: ['downloads'] })))
                   throw new Error('Browser-download permission declined.');
                 await chrome.downloads.download({
                   url: job.url,

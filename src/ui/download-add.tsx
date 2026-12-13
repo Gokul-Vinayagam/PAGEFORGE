@@ -5,6 +5,7 @@ import { pageRestriction } from '../shared/site-policy';
 import type { Settings } from '../shared/settings';
 import type { EngineCommand } from '../downloads/transport/protocol';
 import { isExtension } from './use-settings';
+import { ensurePermissions } from '../shared/permissions';
 import { callDownloads } from './download-client';
 
 export function DownloadAdd({
@@ -28,25 +29,28 @@ export function DownloadAdd({
   const [adding, setAdding] = useState(false);
   async function submit(): Promise<void> {
     setAdding(true);
-    await run(async () => {
-      const input = parseAdd({
-        url,
-        sessionOnly: !remember || cookies,
-        useCookies: cookies,
-        connections,
-        checksum,
-        expectedSha256: checksum && expected.trim() ? expected.trim() : null,
+    try {
+      await run(async () => {
+        const input = parseAdd({
+          url,
+          sessionOnly: !remember || cookies,
+          useCookies: cookies,
+          connections,
+          checksum,
+          expectedSha256: checksum && expected.trim() ? expected.trim() : null,
+        });
+        const restriction = pageRestriction(input.url, settings.neverTouch);
+        if (restriction) throw new Error(restriction);
+        if (!(await ensurePermissions({ origins: [hostPattern(input.url)] })))
+          throw new Error('Host access was declined. No download was started.');
+        const command: EngineCommand = { type: 'add', input };
+        await callDownloads(command);
+        setUrl('');
+        return 'Download added. Progress is staged locally; choose Save when it completes.';
       });
-      const restriction = pageRestriction(input.url, settings.neverTouch);
-      if (restriction) throw new Error(restriction);
-      if (!(await chrome.permissions.request({ origins: [hostPattern(input.url)] })))
-        throw new Error('Host access was declined. No download was started.');
-      const command: EngineCommand = { type: 'add', input };
-      await callDownloads(command);
-      setUrl('');
-      return 'Download added. Progress is staged locally; choose Save when it completes.';
-    });
-    setAdding(false);
+    } finally {
+      setAdding(false);
+    }
   }
   return (
     <form

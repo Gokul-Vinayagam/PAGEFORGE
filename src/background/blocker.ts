@@ -69,7 +69,7 @@ export async function blockerRoute(
       const lines = config.custom.split('\n').filter((l) => l !== line);
       if (raw.type === 'save-selector') lines.push(line);
       config.custom = lines.filter(Boolean).join('\n');
-      await applyBlocker(config);
+      await applyBlocker(config, true, raw.type === 'remove-selector' ? sender.tab?.id : undefined);
       return { selector };
     }
     throw new Error('Page cannot configure global blocker settings.');

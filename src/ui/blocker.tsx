@@ -10,6 +10,7 @@ import { compile } from '../blocker/compile';
 import type { BlockerConfig, BlockerStatus } from '../blocker/types';
 import type { Settings } from '../shared/settings';
 import { blockerCall } from './blocker-client';
+import { ensurePermissions } from '../shared/permissions';
 import { BlockerLists } from './blocker-lists';
 export function Blocker({ settings }: { settings: Settings }): ReactNode {
   const [config, setConfig] = useState(defaults),
@@ -60,7 +61,7 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
         : [];
     if (
       (permissions.length || origins.length) &&
-      !(await chrome.permissions.request({ permissions, origins }))
+      !(await ensurePermissions({ permissions, origins }))
     )
       throw new Error('Permission declined; protection settings were not changed.');
     const parsed = await parseInWorker(next.custom);

@@ -2,6 +2,7 @@ import { rememberOutput } from './output';
 import { IndexedDbStore } from './storage/indexed-db';
 import { stagedFile } from './storage/opfs';
 import { safeFilename } from './input';
+import { ensurePermissions } from '../shared/permissions';
 import { SMALL_FILE_LIMIT } from './types';
 
 async function completedFile(id: string): Promise<{ file: File; filename: string }> {
@@ -50,7 +51,7 @@ export async function saveToFolder(id: string): Promise<string> {
   return `Saved ${uniqueName}. The staged copy remains until you remove it.`;
 }
 export async function saveWithBrowser(id: string): Promise<string> {
-  if (!(await chrome.permissions.request({ permissions: ['downloads'] })))
+  if (!(await ensurePermissions({ permissions: ['downloads'] })))
     throw new Error('Browser-save permission was not granted.');
   const { file, filename } = await completedFile(id);
   if (file.size > SMALL_FILE_LIMIT)
