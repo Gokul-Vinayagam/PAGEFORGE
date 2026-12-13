@@ -4,11 +4,23 @@ import manifest from '../../public/manifest.json';
 describe('production manifest contract', () => {
   it('keeps permissions minimal and has no automatic site access', () => {
     expect(manifest.manifest_version).toBe(3);
-    expect(manifest.permissions).toEqual(['storage', 'activeTab', 'scripting', 'offscreen']);
+    expect(manifest.permissions).toEqual([
+      'storage',
+      'activeTab',
+      'scripting',
+      'offscreen',
+      'declarativeNetRequest',
+    ]);
     expect(manifest).not.toHaveProperty('host_permissions');
     expect(manifest).not.toHaveProperty('content_scripts');
     expect(manifest).not.toHaveProperty('externally_connectable');
     expect(manifest).not.toHaveProperty('web_accessible_resources');
+  });
+  it('declares static blocker rulesets disabled by default', () => {
+    expect(manifest.declarative_net_request.rule_resources).toEqual([
+      { id: 'ads', enabled: false, path: 'rules/ads.json' },
+      { id: 'trackers', enabled: false, path: 'rules/trackers.json' },
+    ]);
   });
   it('restricts code and declares explicit optional download permissions on extension pages', () => {
     expect(manifest.optional_permissions).toEqual([
@@ -17,7 +29,6 @@ describe('production manifest contract', () => {
       'alarms',
       'downloads.open',
       'webRequest',
-      'declarativeNetRequest',
       'contentSettings',
     ]);
     expect(manifest.optional_host_permissions).toEqual(['http://*/*', 'https://*/*']);

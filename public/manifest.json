@@ -4,7 +4,7 @@
   "version": "0.4.0",
   "description": "Local browser toolkit: resumable segmented downloads, on-device storage, and page tools.",
   "minimum_chrome_version": "120",
-  "permissions": ["storage", "activeTab", "scripting", "offscreen"],
+  "permissions": ["storage", "activeTab", "scripting", "offscreen", "declarativeNetRequest"],
   "background": {
     "service_worker": "background.js",
     "type": "module"
@@ -38,7 +38,6 @@
     "alarms",
     "downloads.open",
     "webRequest",
-    "declarativeNetRequest",
     "contentSettings"
   ],
   "optional_host_permissions": ["http://*/*", "https://*/*"],

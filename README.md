@@ -114,8 +114,8 @@ The source ZIP includes Git history through Phase 4; it excludes installed
 ### Enable the blocker
 
 Open **Blocker** from the toolbar or workspace sidebar. Enable Global protection and
-Save protection; approve optional declarative blocking. Network protection needs no
-all-sites read access. The two small starter sets contain 12 advertising and 11
+Save protection to activate local declarative rulesets (`enabled: false` by default).
+Network protection uses `declarativeNetRequest` without all-sites read access. The two small starter sets contain 12 advertising and 11
 tracking/analytics rules. They are original PageForge rules, not full EasyList or
 EasyPrivacy snapshots, and have no measured real-world coverage claim.
 
@@ -280,30 +280,29 @@ cleanup is separately opt-in. These guards cannot prove arbitrary websites will 
 
 ## Permissions and privacy
 
-| Permission                               | Required or optional             | Why and latest request point                                                                                                           |
-| ---------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `storage`                                | Required, existing               | Local settings, trusted session state; no sync                                                                                         |
-| `activeTab`                              | Required, existing               | Toolbar gesture authorizes panel/link scan and current-tab blocker inspection/zapper                                                   |
-| `scripting`                              | Required, existing               | Existing page tools plus opt-in, registered isolated cosmetic script                                                                   |
-| `offscreen`                              | Required, existing               | Dedicated OPFS worker host using `WORKERS`                                                                                             |
-| `downloads`                              | Optional, existing; expanded use | Browser save/fallback or enabling interception; observe/cancel eligible originals, show saved output                                   |
-| `webRequest`                             | Optional, existing               | Requested when enabling interception; nonblocking method evidence only, no headers/body capture                                        |
-| `contextMenus`                           | Optional, existing               | Requested when enabling Download with PageForge                                                                                        |
-| `alarms`                                 | Optional, existing               | Download schedule/retries as before; additionally five-minute blocker pauses for automatic restoration                                 |
-| `downloads.open`                         | Optional, existing               | Requested by Enable file opening; a separate Open file gesture invokes the OS                                                          |
-| `declarativeNetRequest`                  | **New, optional**                | Save enabled network protection; declarative block/allow and native badge, without reading request bodies or requiring all-host access |
-| `contentSettings`                        | **New, optional**                | Save enabled popup protection; only native popup settings on explicitly listed hosts                                                   |
-| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads as before; additionally chosen list fetches and explicitly enabled cosmetic sites (DNS grants include subdomains)            |
+| Permission                               | Required or optional             | Why and latest request point                                                                                                                                                                                                                          |
+| ---------------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `storage`                                | Required, existing               | Local settings, trusted session state; no sync                                                                                                                                                                                                        |
+| `activeTab`                              | Required, existing               | Toolbar gesture authorizes panel/link scan and current-tab blocker inspection/zapper                                                                                                                                                                  |
+| `scripting`                              | Required, existing               | Existing page tools plus opt-in, registered isolated cosmetic script                                                                                                                                                                                  |
+| `offscreen`                              | Required, existing               | Dedicated OPFS worker host using `WORKERS`                                                                                                                                                                                                            |
+| `downloads`                              | Optional, existing; expanded use | Browser save/fallback or enabling interception; observe/cancel eligible originals, show saved output                                                                                                                                                  |
+| `webRequest`                             | Optional, existing               | Requested when enabling interception; nonblocking method evidence only, no headers/body capture                                                                                                                                                       |
+| `contextMenus`                           | Optional, existing               | Requested when enabling Download with PageForge                                                                                                                                                                                                       |
+| `alarms`                                 | Optional, existing               | Download schedule/retries as before; additionally five-minute blocker pauses for automatic restoration                                                                                                                                                |
+| `downloads.open`                         | Optional, existing               | Requested by Enable file opening; a separate Open file gesture invokes the OS                                                                                                                                                                         |
+| `declarativeNetRequest`                  | **Required** (Chrome MV3)        | Required by Chrome/Edge MV3 whenever static `declarative_net_request.rule_resources` are declared; starter rulesets stay disabled (`enabled: false`) until Global protection is saved on, without reading request bodies or requiring all-host access |
+| `contentSettings`                        | **New, optional**                | Save enabled popup protection; only native popup settings on explicitly listed hosts                                                                                                                                                                  |
+| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads as before; additionally chosen list fetches and explicitly enabled cosmetic sites (DNS grants include subdomains)                                                                                                                           |
 
 Chrome host grants cover all paths and ports of the scheme/hostname. No host is
 granted at install; automatic cosmetic injection occurs only after separately enabling it for selected sites. The broker
 rechecks grants and never-touch policy before starting queued work. Host, downloads,
 webRequest or alarms revocation and never-touch changes conservatively pause queue work,
-but cannot recall bytes already in flight. Removing only blocker, context-menu or
+but cannot recall bytes already in flight. Removing only blocker (`contentSettings`), context-menu or
 file-opening API permissions does not interrupt otherwise-authorized transfers.
 Optional permissions may be revoked in the browser's extension settings.
-Cosmetic-only protection does not request DNR. Revoking a blocker feature's optional
-permission disables that feature during reconciliation without blocking restoration
+Because Chrome/Edge MV3 requires `declarativeNetRequest` in `permissions` for static `rule_resources` (`ads`/`trackers`), it cannot be declared as an optional permission; the blocker remains off by default (`enabled: false`) until explicitly saved on. Revoking an optional blocker permission (`contentSettings` or site hosts) disables only that feature during reconciliation without blocking restoration
 of the remaining authorized protection.
 
 No `cookies`, `tabs`, `unlimitedStorage`, native messaging, or blocking webRequest

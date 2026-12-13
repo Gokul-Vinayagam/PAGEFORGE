@@ -188,16 +188,16 @@ blindly overwritten. Form/main guards and match caps reduce mistakes, not elimin
 
 ## Permissions and privacy
 
-| Permission                      | Change / request point                       | Purpose                                                                                  |
-| ------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `declarativeNetRequest`         | Optional; Save enabled network protection    | Local block/allow rules and native badge without capturing request content               |
-| `contentSettings`               | New, optional; Save enabled popup protection | Only popup policy for explicitly listed exact hosts                                      |
-| Existing optional HTTP(S) hosts | Cosmetic site Save or explicit list Fetch    | Selected DNS sites/subdomains, or separately opted-in all sites; chosen public list host |
-| Existing `activeTab`            | Toolbar invocation                           | Current-tab diagnostics and explicit zapper/undo requests                                |
-| Existing `scripting`            | No new install permission                    | Registered, isolated document-start cosmetics after host opt-in                          |
-| Existing optional `alarms`      | Click five-minute troubleshooting pause      | Restore session exceptions; browser must run; sleep can delay                            |
+| Permission                      | Change / request point                                     | Purpose                                                                                                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `declarativeNetRequest`         | Required (Chrome MV3); active only when protection enabled | Required by Chrome/Edge MV3 for static `declarative_net_request.rule_resources` (`ads`/`trackers`, `enabled: false` by default); local block/allow rules and native badge without capturing request content |
+| `contentSettings`               | New, optional; Save enabled popup protection               | Only popup policy for explicitly listed exact hosts                                                                                                                                                         |
+| Existing optional HTTP(S) hosts | Cosmetic site Save or explicit list Fetch                  | Selected DNS sites/subdomains, or separately opted-in all sites; chosen public list host                                                                                                                    |
+| Existing `activeTab`            | Toolbar invocation                                         | Current-tab diagnostics and explicit zapper/undo requests                                                                                                                                                   |
+| Existing `scripting`            | No new install permission                                  | Registered, isolated document-start cosmetics after host opt-in                                                                                                                                             |
+| Existing optional `alarms`      | Click five-minute troubleshooting pause                    | Restore session exceptions; browser must run; sleep can delay                                                                                                                                               |
 
-Required install permissions remain storage, activeTab, scripting and offscreen.
+Required install permissions are `storage`, `activeTab`, `scripting`, `offscreen` and `declarativeNetRequest` (Chrome/Edge MV3 requires `declarativeNetRequest` in `permissions` when declaring static `rule_resources`; starter rulesets remain disabled by default until Global protection is saved on).
 No tabs, cookies, webNavigation, debugger, webRequestBlocking or debug feedback
 permission was added. Existing observational webRequest remains solely Phase 3.
 No passive browsing-history recorder or blocked-request URL log is implemented.

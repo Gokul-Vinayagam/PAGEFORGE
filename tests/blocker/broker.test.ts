@@ -213,3 +213,17 @@ it('reconciles persisted static and dynamic protection on worker wake', async ()
     enableRulesetIds: ['ads', 'trackers'],
   });
 });
+
+it('keeps starter rulesets disabled by default and after restart when protection is off', async () => {
+  await storeConfig(defaults());
+  await restoreBlocker();
+  expect(fake.declarativeNetRequest.updateEnabledRulesets).toHaveBeenCalledWith({
+    disableRulesetIds: ['ads', 'trackers'],
+  });
+  expect(fake.declarativeNetRequest.updateEnabledRulesets).toHaveBeenLastCalledWith({
+    enableRulesetIds: [],
+  });
+  expect(fake.declarativeNetRequest.updateDynamicRules).toHaveBeenLastCalledWith(
+    expect.objectContaining({ addRules: [] }),
+  );
+});

@@ -52,7 +52,6 @@ test.beforeEach(async () => {
     'webRequest',
     'contextMenus',
     'alarms',
-    'declarativeNetRequest',
     'contentSettings',
   ];
   manifest.optional_permissions = ['downloads.open'];
@@ -415,4 +414,54 @@ test('cosmetic registration and disabled protection do not change download setti
   await dashboard.goto(`chrome-extension://${extensionId}/downloads.html`);
   await dashboard.getByText('Download integration & queue settings', { exact: true }).click();
   await expect(dashboard.getByLabel('Intercept eligible downloads')).not.toBeChecked();
+});
+
+test('blocker starter rulesets stay disabled by default, toggle explicitly, and persist across restarts', async () => {
+  expect(
+    await worker.evaluate(async () => ({
+      rulesets: await chrome.declarativeNetRequest.getEnabledRulesets(),
+      dynamic: await chrome.declarativeNetRequest.getDynamicRules(),
+    })),
+  ).toEqual({ rulesets: [], dynamic: [] });
+
+  let dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await expect(dashboard.getByLabel('Global protection')).not.toBeChecked();
+  await dashboard.getByLabel('Global protection').check();
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  expect(
+    await worker.evaluate(async () => chrome.declarativeNetRequest.getEnabledRulesets()),
+  ).toEqual(['ads', 'trackers']);
+
+  await context.close();
+  await launch();
+  dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await expect(dashboard.getByLabel('Global protection')).toBeChecked();
+  expect(
+    await worker.evaluate(async () => chrome.declarativeNetRequest.getEnabledRulesets()),
+  ).toEqual(['ads', 'trackers']);
+
+  await dashboard.getByLabel('Global protection').uncheck();
+  await dashboard.getByRole('button', { name: 'Save protection' }).click();
+  await expect(dashboard.getByRole('status')).toContainText('Protection saved');
+  expect(
+    await worker.evaluate(async () => ({
+      rulesets: await chrome.declarativeNetRequest.getEnabledRulesets(),
+      dynamic: await chrome.declarativeNetRequest.getDynamicRules(),
+    })),
+  ).toEqual({ rulesets: [], dynamic: [] });
+
+  await context.close();
+  await launch();
+  dashboard = await context.newPage();
+  await dashboard.goto(`chrome-extension://${extensionId}/blocker.html`);
+  await expect(dashboard.getByLabel('Global protection')).not.toBeChecked();
+  expect(
+    await worker.evaluate(async () => ({
+      rulesets: await chrome.declarativeNetRequest.getEnabledRulesets(),
+      dynamic: await chrome.declarativeNetRequest.getDynamicRules(),
+    })),
+  ).toEqual({ rulesets: [], dynamic: [] });
 });
