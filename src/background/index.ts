@@ -2,7 +2,7 @@ import './integration';
 import './blocker';
 import { queue, initializeQueue } from './queue';
 import { routeDownload, pauseEngineIfPresent } from './downloads';
-import { isRecord, SETTINGS_KEY } from '../shared/settings';
+import { defaultSettings, isRecord, SETTINGS_KEY } from '../shared/settings';
 import { handleRequest, initializeStorage } from './handler';
 import { errorMessage } from '../shared/protocol';
 import type { Reply } from '../shared/protocol';
@@ -67,10 +67,12 @@ chrome.permissions.onRemoved.addListener((removed) => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes[SETTINGS_KEY]) return;
   const change = changes[SETTINGS_KEY];
-  if (
-    JSON.stringify(isRecord(change.oldValue) ? change.oldValue.neverTouch : null) !==
-    JSON.stringify(isRecord(change.newValue) ? change.newValue.neverTouch : null)
-  )
+  // Initial storage seeding (oldValue undefined -> defaultSettings) must not pause a fresh queue.
+  const oldNeverTouch = isRecord(change.oldValue)
+    ? change.oldValue.neverTouch
+    : defaultSettings().neverTouch;
+  const newNeverTouch = isRecord(change.newValue) ? change.newValue.neverTouch : null;
+  if (JSON.stringify(oldNeverTouch) !== JSON.stringify(newNeverTouch))
     void initializeQueue()
       .then(() => queue.pauseAll())
       .then(() => pauseEngineIfPresent())

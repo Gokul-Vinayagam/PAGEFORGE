@@ -14,6 +14,7 @@ import { BlockerLists } from './blocker-lists';
 export function Blocker({ settings }: { settings: Settings }): ReactNode {
   const [config, setConfig] = useState(defaults),
     [status, setStatus] = useState<BlockerStatus | null>(null),
+    [loaded, setLoaded] = useState(!isExtension),
     [message, setMessage] = useState(''),
     [error, setError] = useState(false),
     [busy, setBusy] = useState(false),
@@ -28,7 +29,8 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
         .catch((e) => {
           setError(true);
           setMessage(String(e));
-        });
+        })
+        .finally(() => setLoaded(true));
   }, []);
   function update<K extends keyof BlockerConfig>(key: K, value: BlockerConfig[K]): void {
     setConfig((old) => ({ ...old, [key]: value }));
@@ -36,6 +38,7 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
   async function run(action: () => Promise<string>): Promise<void> {
     setBusy(true);
     setError(false);
+    setMessage('');
     try {
       setMessage(await action());
     } catch (e) {
@@ -131,6 +134,7 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
             <input
               className="switch"
               type="checkbox"
+              disabled={!loaded || busy}
               checked={config[key] === true}
               onChange={(e) => update(key, e.target.checked)}
             />
@@ -203,7 +207,7 @@ export function Blocker({ settings }: { settings: Settings }): ReactNode {
         <span>Changes apply only after saving.</span>
         <button
           className="primary"
-          disabled={!isExtension || busy}
+          disabled={!isExtension || !loaded || busy}
           onClick={() => {
             void run(save);
           }}

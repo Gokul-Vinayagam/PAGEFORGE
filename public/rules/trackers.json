@@ -202,7 +202,8 @@
     "priority": 10,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "||facebook.com/tr*",
+      "urlFilter": "||facebook.com*/tr*",
+      "requestDomains": ["facebook.com"],
       "isUrlFilterCaseSensitive": false,
       "domainType": "thirdParty",
       "resourceTypes": ["image"]
@@ -213,7 +214,8 @@
     "priority": 10,
     "action": { "type": "block" },
     "condition": {
-      "urlFilter": "||linkedin.com/px/*",
+      "urlFilter": "||linkedin.com*/px/*",
+      "requestDomains": ["linkedin.com"],
       "isUrlFilterCaseSensitive": false,
       "domainType": "thirdParty",
       "resourceTypes": ["image"]

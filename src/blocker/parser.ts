@@ -50,10 +50,19 @@ function network(line: string, id: number): chrome.declarativeNetRequest.Rule {
   const match = /^\|\|([a-z0-9.-]+)(\^|\/[^\s<>"{}\\]*)(\|)?$/iu.exec(pattern);
   if (!match || !match[1]?.includes('.') || parseDomains(match[1]).length !== 1)
     throw new Error('Supported network filters require ||specific.host^ or ||specific.host/path.');
-  const condition: chrome.declarativeNetRequest.RuleCondition = {
-    urlFilter: pattern,
-    isUrlFilterCaseSensitive: false,
-  };
+  const host = match[1].toLowerCase();
+  const path = match[2] ?? '^';
+  const condition: chrome.declarativeNetRequest.RuleCondition = path.startsWith('/')
+    ? {
+        // Anchor host via requestDomains so ||host/path rules also match explicit ports like :4180.
+        urlFilter: `||${host}*${path}${match[3] ?? ''}`,
+        requestDomains: [host],
+        isUrlFilterCaseSensitive: false,
+      }
+    : {
+        urlFilter: pattern,
+        isUrlFilterCaseSensitive: false,
+      };
   const included: chrome.declarativeNetRequest.ResourceType[] = [],
     excluded: chrome.declarativeNetRequest.ResourceType[] = [];
   let party: boolean | undefined;

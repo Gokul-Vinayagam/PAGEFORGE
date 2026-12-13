@@ -1,6 +1,6 @@
 import { test, expect, chromium } from '@playwright/test';
 import type { BrowserContext, Worker } from '@playwright/test';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -12,6 +12,8 @@ let extension: string;
 let profile: string;
 
 async function launch(): Promise<void> {
+  const downloads = join(temporary, 'downloads');
+  await mkdir(downloads, { recursive: true });
   context = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
     headless: true,
@@ -20,6 +22,14 @@ async function launch(): Promise<void> {
       : {}),
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`],
   });
+  const target = context.pages()[0] ?? (await context.newPage());
+  const cdp = await context.newCDPSession(target);
+  // Preserve server-suggested filenames instead of Playwright's default extensionless UUID names.
+  await cdp.send('Browser.setDownloadBehavior', {
+    behavior: 'allow',
+    downloadPath: downloads,
+  });
+  await cdp.detach();
   worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
   extensionId = new URL(worker.url()).host;
 }
@@ -35,7 +45,7 @@ test.beforeEach(async () => {
     string,
     unknown
   >;
-  manifest.host_permissions = ['http://127.0.0.1/*'];
+  manifest.host_permissions = ['http://127.0.0.1/*', 'https://127.0.0.1/*'];
   manifest.permissions = [
     ...(manifest.permissions as string[]),
     'downloads',
@@ -157,7 +167,7 @@ test('manager routes a download through the offscreen worker and stages correct 
   await page.getByRole('button', { name: 'Add download', exact: true }).click();
   const job = page.getByRole('article', { name: 'Download file', exact: true });
   await expect(job).toHaveAttribute('data-status', 'completed', { timeout: 20000 });
-  await expect(job.getByText('SHA-256', { exact: false })).toBeVisible();
+  await expect(job.locator('.checksum code')).toHaveText(/^[0-9a-f]{64}$/u);
   await expect(job.getByRole('button', { name: 'Save to folder' })).toBeEnabled();
   await job.getByRole('button', { name: 'Remove local copy' }).click();
   await expect(job).toHaveCount(0);

@@ -20,6 +20,8 @@ describe('safe ABP / EasyList / EasyPrivacy subset', () => {
     });
     expect(r.network[1]?.action.type).toBe('allow');
     expect(r.network[1]?.condition.isUrlFilterCaseSensitive).toBe(true);
+    expect(r.network[1]?.condition.requestDomains).toEqual(['ads.example']);
+    expect(r.network[1]?.condition.urlFilter).toBe('||ads.example*/allowed*');
   });
   it('reports each unsupported syntax rather than stripping unsafe modifiers', () => {
     const r = parseList(
