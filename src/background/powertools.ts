@@ -264,6 +264,7 @@ export async function powertoolsRoute(
           if (msg.includes('activeTab') || msg.includes('<all_urls>')) {
             throw new Error(
               'Click the PageForge toolbar popup on your target tab and choose Capture tab PNG, or use "Share & capture tab" below.',
+              { cause: err },
             );
           }
           throw err;
