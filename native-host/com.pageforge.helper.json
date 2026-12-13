@@ -1,0 +1,7 @@
+{
+  "name": "com.pageforge.helper",
+  "description": "Optional PageForge local Node helper (allowlisted actions only)",
+  "path": "PLACEHOLDER_HOST_CMD_PATH",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://PLACEHOLDER_EXTENSION_ID/"]
+}

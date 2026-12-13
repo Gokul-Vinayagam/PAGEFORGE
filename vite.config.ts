@@ -15,6 +15,8 @@ export default defineConfig({
         blocker: resolve('blocker.html'),
         editor: resolve('editor.html'),
         scripts: resolve('scripts.html'),
+        media: resolve('media.html'),
+        tools: resolve('tools.html'),
         offscreen: resolve('offscreen.html'),
         background: resolve('src/background/index.ts'),
       },

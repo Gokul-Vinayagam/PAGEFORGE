@@ -10,6 +10,9 @@ vi.mock('../../src/background/integration', () => ({}));
 vi.mock('../../src/background/blocker', () => ({}));
 vi.mock('../../src/background/editor', () => ({}));
 vi.mock('../../src/background/scripts', () => ({}));
+vi.mock('../../src/background/media', () => ({}));
+vi.mock('../../src/background/modules', () => ({}));
+vi.mock('../../src/background/powertools', () => ({}));
 vi.mock('../../src/background/queue', () => ({
   initializeQueue: fixture.initializeQueue,
   queue: { pauseAll: fixture.pauseAll },

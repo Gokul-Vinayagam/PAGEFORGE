@@ -19,12 +19,13 @@ export async function installRules(
 ): Promise<ReturnType<typeof compile>> {
   const plan = compile(config, never, id),
     session = sessionRules(pauses);
-  const [oldDynamic, oldSession, oldStatic, available] = await Promise.all([
+  const [rawOldDynamic, oldSession, oldStatic, available] = await Promise.all([
     api.getDynamicRules(),
     api.getSessionRules(),
     api.getEnabledRulesets(),
     api.getAvailableStaticRuleCount(),
   ]);
+  const oldDynamic = rawOldDynamic.filter((r) => r.id < 200_000);
   if (plan.dynamic.length > DYNAMIC_CAP || session.length > SESSION_CAP)
     throw new Error('Rule quota exceeded.');
   const packaged = staticRules();

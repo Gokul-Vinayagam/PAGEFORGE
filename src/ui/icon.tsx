@@ -8,6 +8,8 @@ const paths = {
   code: 'm8 8-4 4 4 4m8-8 4 4-4 4m-5 2 2-12',
   sliders: 'M4 6h16M4 12h16M4 18h16M9 4v4m6 4v4m-4 4v4',
   play: 'm8 4 12 8-12 8V4Z',
+  film: 'M3 5h18v14H3V5Zm4 0v14m10-14v14M3 9h4m10 0h4M3 15h4m10 0h4',
+  zap: 'M13 2 4 14h7l-1 8 10-12h-7l0-8Z',
   settings: 'M4 7h16M4 17h16M8 4v6m8 4v6',
 } as const;
 

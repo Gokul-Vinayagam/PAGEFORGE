@@ -8,6 +8,7 @@ import type { Settings } from '../shared/settings';
 import { errorMessage, request } from '../shared/protocol';
 import { pageRestriction } from '../shared/site-policy';
 import { Brand, Notice, PhaseTag } from './components';
+import { CommandPalette } from './command-palette';
 import { isExtension } from './use-settings';
 
 export function Popup({ settings }: { settings: Settings }): ReactNode {
@@ -147,6 +148,33 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
       >
         Visual page editor
       </button>
+      <button
+        className="secondary full"
+        disabled={busy || !settings.enabled || Boolean(restriction) || !isExtension}
+        onClick={() => {
+          void (async () => {
+            setBusy(true);
+            setFailed(false);
+            setNotice('');
+            try {
+              const dataUrl = await chrome.tabs.captureVisibleTab({ format: 'png' });
+              await chrome.runtime.sendMessage({
+                target: 'powertools',
+                type: 'save-capture',
+                dataUrl,
+              });
+              await chrome.tabs.create({ url: chrome.runtime.getURL('tools.html#screenshots') });
+            } catch (error: unknown) {
+              setFailed(true);
+              setNotice(errorMessage(error));
+            } finally {
+              setBusy(false);
+            }
+          })();
+        }}
+      >
+        Capture tab screenshot
+      </button>
       <BlockerPopup disabled={!settings.enabled || Boolean(restriction)} />
       <OneClickPopup
         disabled={!settings.enabled || Boolean(restriction)}
@@ -159,7 +187,7 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
       <Notice message={notice} error={failed} />
       <div className="section-label">
         <h2>YOUR TOOLKIT</h2>
-        <span>On the roadmap</span>
+        <span>Local workspace</span>
       </div>
       <div className="tool-grid">
         <a href="downloads.html" target="_blank" className="tool">
@@ -167,43 +195,57 @@ export function Popup({ settings }: { settings: Settings }): ReactNode {
             <Icon name="download" />
           </span>
           <strong>Downloads</strong>
-          <small>Phase 03 · Available</small>
+          <small>OPFS · Integrity</small>
         </a>
         <a href="blocker.html" target="_blank" className="tool">
           <span>
             <Icon name="shield" />
           </span>
           <strong>Blocker</strong>
-          <small>Phase 04 · Available</small>
+          <small>DNR · Zapper</small>
         </a>
         <a href="editor.html" target="_blank" className="tool">
           <span>
             <Icon name="target" />
           </span>
           <strong>Page editor</strong>
-          <small>Phase 05 · Available</small>
+          <small>Visual tweaks</small>
         </a>
         <a href="scripts.html" target="_blank" className="tool">
           <span>
             <Icon name="code" />
           </span>
           <strong>Scripts &amp; CSS</strong>
-          <small>Phase 05 · Available</small>
+          <small>USER_SCRIPT</small>
         </a>
-        <div className="tool planned">
+        <a href="media.html" target="_blank" className="tool">
           <span>
-            <Icon name="play" />
+            <Icon name="film" />
           </span>
-          <strong>Media tools</strong>
-          <small>Phase 07 · Planned</small>
-        </div>
+          <strong>Media &amp; streams</strong>
+          <small>HLS · FFmpeg</small>
+        </a>
+        <a href="tools.html" target="_blank" className="tool">
+          <span>
+            <Icon name="zap" />
+          </span>
+          <strong>Power tools</strong>
+          <small>Tabs · PDF · Video</small>
+        </a>
       </div>
       <footer className="popup-footer">
         <span>
           <span className="status-dot" /> {status}
         </span>
-        <span>v0.4.0</span>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => window.dispatchEvent(new Event('pageforge:toggle-palette'))}
+        >
+          Palette
+        </button>
       </footer>
+      <CommandPalette />
     </main>
   );
 }

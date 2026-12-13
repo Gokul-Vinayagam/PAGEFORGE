@@ -1,15 +1,18 @@
-import { StrictMode } from 'react';
+import { StrictMode, Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Popup } from './popup';
 import { Options } from './options';
 import { Blocker } from './blocker';
 import { PageEditor } from './editor';
-import { ScriptsPage } from './scripts';
 import { Downloads } from './downloads';
 import { Notice } from './components';
 import { isExtension, useSettings } from './use-settings';
 import './styles.css';
+
+const ScriptsPage = lazy(async () => ({ default: (await import('./scripts')).ScriptsPage }));
+const MediaPage = lazy(async () => ({ default: (await import('./media')).MediaPage }));
+const ToolsPage = lazy(async () => ({ default: (await import('./tools')).ToolsPage }));
 
 function App(): ReactNode {
   const { settings, error } = useSettings();
@@ -40,7 +43,35 @@ function App(): ReactNode {
       ) : page === 'editor' ? (
         <PageEditor settings={settings} />
       ) : page === 'scripts' ? (
-        <ScriptsPage />
+        <Suspense
+          fallback={
+            <p className="loading" role="status">
+              Loading script editor…
+            </p>
+          }
+        >
+          <ScriptsPage />
+        </Suspense>
+      ) : page === 'media' ? (
+        <Suspense
+          fallback={
+            <p className="loading" role="status">
+              Loading media workspace…
+            </p>
+          }
+        >
+          <MediaPage settings={settings} />
+        </Suspense>
+      ) : page === 'tools' ? (
+        <Suspense
+          fallback={
+            <p className="loading" role="status">
+              Loading power tools…
+            </p>
+          }
+        >
+          <ToolsPage />
+        </Suspense>
       ) : page === 'options' ? (
         <Options settings={settings} />
       ) : page === 'downloads' ? (

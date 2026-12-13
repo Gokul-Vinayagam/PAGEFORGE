@@ -2,6 +2,9 @@ import './integration';
 import './blocker';
 import './editor';
 import './scripts';
+import './media';
+import './modules';
+import './powertools';
 import { queue, initializeQueue } from './queue';
 import { routeDownload, pauseEngineIfPresent } from './downloads';
 import { defaultSettings, isRecord, SETTINGS_KEY } from '../shared/settings';
@@ -37,6 +40,9 @@ chrome.runtime.onMessage.addListener(
         'blocker',
         'editor',
         'scripts',
+        'media',
+        'modules',
+        'powertools',
       ].includes(String(raw.target))
     )
       return false;

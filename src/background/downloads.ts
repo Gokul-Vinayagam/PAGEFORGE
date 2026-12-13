@@ -4,6 +4,7 @@ import { pageRestriction } from '../shared/site-policy';
 import { hostPattern } from '../downloads/input';
 import { parseCommand } from '../downloads/transport/protocol';
 import type { EngineCommand, EngineReply } from '../downloads/transport/protocol';
+import type { AddDownload } from '../downloads/types';
 import { IndexedDbStore } from '../downloads/storage/indexed-db';
 
 let creating: Promise<void> | undefined;
@@ -33,6 +34,22 @@ export async function authorizeUrl(url: string): Promise<void> {
     throw new Error(
       'Host access is missing. Click Resume or Add download in the manager and approve this host.',
     );
+}
+export async function enqueueToolDownload(
+  input: AddDownload,
+  sender: chrome.runtime.MessageSender,
+): Promise<string | undefined> {
+  const allowed = [
+    chrome.runtime.getURL('downloads.html'),
+    chrome.runtime.getURL('media.html'),
+    chrome.runtime.getURL('tools.html'),
+  ];
+  if (sender.id !== chrome.runtime.id || !sender.url || !allowed.includes(sender.url))
+    throw new Error('Tool download actions are available only from PageForge extension pages.');
+  await authorizeUrl(input.url);
+  await initializeQueue();
+  const ids = await queue.enqueue([input]);
+  return ids[0];
 }
 export async function routeDownload(
   raw: unknown,

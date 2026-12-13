@@ -30,7 +30,7 @@
     "open_in_tab": true
   },
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' http: https:"
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; object-src 'none'; base-uri 'none'; connect-src 'self' http: https:"
   },
   "optional_permissions": [
     "downloads",

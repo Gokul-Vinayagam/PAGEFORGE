@@ -1,4 +1,5 @@
 import { Icon } from './icon';
+import { CommandPalette } from './command-palette';
 import type { ReactNode } from 'react';
 
 export function Brand(): ReactNode {
@@ -17,7 +18,7 @@ export function Brand(): ReactNode {
 export function PhaseTag(): ReactNode {
   return (
     <span className="tag">
-      PHASE 04 <span aria-hidden="true">/</span> LOCAL TOOLKIT
+      PHASE 05 <span aria-hidden="true">/</span> LOCAL TOOLKIT
     </span>
   );
 }
@@ -68,6 +69,14 @@ export function PageLayout({
             <Icon name="code" />
             <span>Scripts &amp; CSS</span>
           </a>
+          <a href="media.html" aria-current={page === 'media' ? 'page' : undefined}>
+            <Icon name="film" />
+            <span>Media</span>
+          </a>
+          <a href="tools.html" aria-current={page === 'tools' ? 'page' : undefined}>
+            <Icon name="zap" />
+            <span>Power Tools</span>
+          </a>
           <a href="options.html" aria-current={page === 'options' ? 'page' : undefined}>
             <Icon name="settings" /> <span>Settings</span>
           </a>
@@ -85,9 +94,17 @@ export function PageLayout({
       <main className="workspace-main">
         <div className="topline">
           <span>{eyebrow}</span>
+          <button
+            type="button"
+            className="secondary palette-trigger"
+            onClick={() => window.dispatchEvent(new Event('pageforge:toggle-palette'))}
+          >
+            Command Palette (Ctrl+Shift+K)
+          </button>
           <PhaseTag />
         </div>
         <h1>{title}</h1>
+        <CommandPalette />
         {children}
       </main>
     </div>

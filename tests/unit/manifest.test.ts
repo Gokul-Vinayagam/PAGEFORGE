@@ -36,6 +36,7 @@ describe('production manifest contract', () => {
     ]);
     expect(manifest.optional_host_permissions).toEqual(['http://*/*', 'https://*/*']);
     expect(manifest.content_security_policy.extension_pages).toContain("worker-src 'self'");
-    expect(manifest.content_security_policy.extension_pages).not.toMatch(/unsafe-eval/u);
+    expect(manifest.content_security_policy.extension_pages).toContain("'wasm-unsafe-eval'");
+    expect(manifest.content_security_policy.extension_pages).not.toContain("'unsafe-eval'");
   });
 });
