@@ -80,6 +80,9 @@ describe('configuration, precedence and quota', () => {
       action: { type: 'allow' },
     });
     expect(r.dynamic.find((r) => r.id === 3)?.action.type).toBe('allowAllRequests');
+    expect(r.dynamic.find((r) => r.action.type === 'block')?.condition.resourceTypes).toContain(
+      'main_frame',
+    );
     expect(r.conflicts).toHaveLength(1);
     expect(r.staticIds).toEqual(['ads', 'trackers']);
   });

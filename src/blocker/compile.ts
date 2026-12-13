@@ -8,6 +8,23 @@ export const DYNAMIC_CAP = 5000,
 const allow = 'allow' as chrome.declarativeNetRequest.RuleActionType;
 const block = 'block' as chrome.declarativeNetRequest.RuleActionType;
 const main = 'main_frame' as chrome.declarativeNetRequest.ResourceType;
+const allResourceTypes = [
+  'main_frame',
+  'sub_frame',
+  'stylesheet',
+  'script',
+  'image',
+  'font',
+  'object',
+  'xmlhttprequest',
+  'ping',
+  'csp_report',
+  'media',
+  'websocket',
+  'webtransport',
+  'webbundle',
+  'other',
+] as chrome.declarativeNetRequest.ResourceType[];
 export function domainExceptions(domains: string[], base: number, priority: number): Rule[] {
   if (!domains.length) return [];
   return [
@@ -57,7 +74,7 @@ export function compile(
       id: 1,
       priority: 30,
       action: { type: block },
-      condition: { requestDomains: [domain] },
+      condition: { requestDomains: [domain], resourceTypes: allResourceTypes },
     });
   for (const domain of config.blocklist)
     if ([...config.allowlist, ...never].some((d) => domain === d || domain.endsWith('.' + d)))
