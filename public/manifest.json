@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PageForge",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Local browser toolkit: resumable segmented downloads, on-device storage, and page tools.",
   "minimum_chrome_version": "120",
   "permissions": ["storage", "activeTab", "scripting", "offscreen", "declarativeNetRequest"],

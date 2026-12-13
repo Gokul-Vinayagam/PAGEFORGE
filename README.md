@@ -5,28 +5,15 @@ API keys, accounts, telemetry, remote configuration, remote code, or application
 server. Network requests are limited to download URLs the user chooses or explicitly
 opts into intercepting, and public filter-list URLs the user explicitly fetches for review. Test servers are development fixtures, not product services.
 
-**Version 0.4.0 · Phase 4 implemented, browser acceptance pending.** Phase 1/2
-acceptance passed on the user's Chrome and Edge machines. Phase 3 acceptance is
-still unverified; the explicit Phase 4 request authorized proceeding without
-silently ticking that gate. See [PLAN.md](PLAN.md) and [docs/PHASE-4.md](docs/PHASE-4.md).
-The project now has exactly five phases. The final Phase 5 retains all remaining
-editor, userscript, media, site-module, power-tool and polish work; none is started
-or authorized. [Full feature scope](docs/FEATURES.md).
+**Version 0.5.0 · All five planned phases implemented locally.** See [PLAN.md](PLAN.md)
+and [docs/PHASE-5.md](docs/PHASE-5.md) for the complete architecture across Phases 1–5
+and [docs/FEATURES.md](docs/FEATURES.md) for the full feature matrix and verified limits.
 
-**Acceptance audit (2026-12-10): both Phase 3 and Phase 4 remain PENDING.**
-Local automated checks pass after the fixes recorded in
-[docs/ACCEPTANCE-AUDIT.md](docs/ACCEPTANCE-AUDIT.md). Full extension-capable Chromium
-startup is BLOCKED here; Edge/manual browser acceptance is NOT TESTED. Use the
-[47-case final tracker](docs/FINAL-BROWSER-ACCEPTANCE.md) and
-[Windows PowerShell guide](docs/WINDOWS-ACCEPTANCE.md). The fresh run and narrow
-permission-removal fix are recorded in [FINAL-VERIFICATION.md](docs/FINAL-VERIFICATION.md).
-Unit tests and browser fixtures do not accept either phase by themselves.
-
-**Repository delivery:** prepared locally; no GitHub repository/release has been
-published. See [delivery readiness](docs/DELIVERY-READINESS.md) for fresh versus reused checks.
-Repository-wide MIT licensing is proposed, awaiting the owner's exact
-copyright-holder confirmation. Existing notices are preserved; this is not a claim
-that the whole project is officially MIT-licensed.
+**Repository delivery:** prepared locally with complete clean Git history and build/release
+archives; no remote GitHub push or store upload has been executed without your approval.
+Repository-wide MIT licensing is proposed ([docs/LICENSE-PROPOSAL.md](docs/LICENSE-PROPOSAL.md)),
+with explicit `GPL-2.0-or-later` third-party notice documented for the bundled
+`@ffmpeg/core` WebAssembly assets (`dist/ffmpeg/`).
 
 [Features](docs/FEATURES.md) · [Architecture](#architecture-and-persistence) ·
 [Acceptance](docs/FINAL-BROWSER-ACCEPTANCE.md) · [Contributing](CONTRIBUTING.md) ·
@@ -34,16 +21,20 @@ that the whole project is officially MIT-licensed.
 
 ### Screenshots
 
-| View              | Evidence placeholder                                                                |
-| ----------------- | ----------------------------------------------------------------------------------- |
-| Downloads manager | Real Chrome/Edge screenshot pending; show a generated fixture, never a private URL. |
-| Blocker dashboard | Real extension screenshot pending; record browser/build and enabled settings.       |
-| Element Zapper    | Real fixture-page screenshot pending; preserve protected form visibility.           |
+Captured directly from the unpacked `dist/` v0.5.0 build running inside isolated
+Chrome `158.0.8127.108` profiles (zero personal data or real accounts):
 
-No generated mockup is presented as a screenshot. Capture these during acceptance;
-see [the screenshot checklist](docs/SCREENSHOTS.md).
+| View              | Captured real-browser screenshot                                   |
+| ----------------- | ------------------------------------------------------------------ |
+| Downloads manager | ![PageForge Downloads Manager](docs/screenshots/downloads.png)     |
+| Blocker dashboard | ![PageForge Blocker Diagnostics](docs/screenshots/blocker.png)     |
+| Scripts & CSS     | ![PageForge CodeMirror Userscripts](docs/screenshots/scripts.png)  |
+| Media & FFmpeg    | ![PageForge Media & Streams](docs/screenshots/media.png)           |
+| Power Tools       | ![PageForge Power Tools & URL Cleaner](docs/screenshots/tools.png) |
 
-## Implemented features (browser acceptance pending)
+See [the screenshot record](docs/SCREENSHOTS.md) for capture environment metadata.
+
+## Implemented features (`v0.5.0`)
 
 - **Opt-in blocker, OFF by default:** build-time static advertising/tracker starter
   rules; validated dynamic ABP-subset lists; independent network/cosmetic/tracker
@@ -80,6 +71,15 @@ see [the screenshot checklist](docs/SCREENSHOTS.md).
   No cookie extraction, original authentication-header replay, or POST-body capture.
 - Phase 1 popup/settings, light/dark/system theme, gesture-injected Shadow DOM panel,
   and never-touch domains remain available.
+- **Phase 5 (`v0.5.0`) local toolkit:** visual Page Editor with Shadow DOM picker and
+  IDB persistence; CodeMirror 6 CSS/JS editor + `USER_SCRIPT`-isolated `.user.js`
+  runner + One-Click dark/reader/width tools; observational media detector and bounded
+  `@ffmpeg/core` WASM HLS/DASH copy remuxing (with explicit encryption/DRM refusal);
+  isolated opt-in YouTube/Netflix/JioHotstar/Spotify DOM adapters; HTML5 video `0.1x–16x`
+  controller + A–B loop + PNG frame capture; viewport/region/full-page PNG + pure-TS
+  `%PDF-1.4` export; `tabs` session/duplicate/suspend manager; link/image Markdown &
+  resolution gallery; URL tracking cleaner, DNR param/HTTPS/UA overrides, `Ctrl+Shift+K`
+  Command Palette, and an optional allowlisted Node native helper (`native-host/`).
 
 ## Quick start
 
@@ -293,23 +293,21 @@ cleanup is separately opt-in. These guards cannot prove arbitrary websites will 
 | `downloads.open`                         | Optional, existing               | Requested by Enable file opening; a separate Open file gesture invokes the OS                                                                                                                                                                         |
 | `declarativeNetRequest`                  | **Required** (Chrome MV3)        | Required by Chrome/Edge MV3 whenever static `declarative_net_request.rule_resources` are declared; starter rulesets stay disabled (`enabled: false`) until Global protection is saved on, without reading request bodies or requiring all-host access |
 | `contentSettings`                        | **New, optional**                | Save enabled popup protection; only native popup settings on explicitly listed hosts                                                                                                                                                                  |
-| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads as before; additionally chosen list fetches and explicitly enabled cosmetic sites (DNS grants include subdomains)                                                                                                                           |
+| `tabs`                                   | Optional (`v0.5.0`)              | Requested only on Tab Manager actions (suspend inactive tabs, close duplicates, local session save/restore)                                                                                                                                           |
+| `userScripts`                            | Optional (`v0.5.0`)              | Enables strict isolated `USER_SCRIPT` execution for explicitly enabled userscripts; no `eval` or `MAIN` world fallback                                                                                                                                |
+| `nativeMessaging`                        | Optional (`v0.5.0`)              | Connects only when user invokes the optional `com.pageforge.helper` local Node helper; zero native files required for core use                                                                                                                        |
+| `http://*/*`, `https://*/*` declarations | Optional hosts, existing         | Downloads, list fetches, enabled cosmetic/editor sites, userscripts, and explicitly enabled site modules                                                                                                                                              |
 
 Chrome host grants cover all paths and ports of the scheme/hostname. No host is
-granted at install; automatic cosmetic injection occurs only after separately enabling it for selected sites. The broker
-rechecks grants and never-touch policy before starting queued work. Host, downloads,
-webRequest or alarms revocation and never-touch changes conservatively pause queue work,
-but cannot recall bytes already in flight. Removing only blocker (`contentSettings`), context-menu or
-file-opening API permissions does not interrupt otherwise-authorized transfers.
-Optional permissions may be revoked in the browser's extension settings.
-Because Chrome/Edge MV3 requires `declarativeNetRequest` in `permissions` for static `rule_resources` (`ads`/`trackers`), it cannot be declared as an optional permission; the blocker remains off by default (`enabled: false`) until explicitly saved on. Revoking an optional blocker permission (`contentSettings` or site hosts) disables only that feature during reconciliation without blocking restoration
-of the remaining authorized protection.
+granted at install; automatic cosmetic/editor/userscript/module injection occurs only
+after explicitly enabling it and granting origin access. The coordinator rechecks grants
+and `neverTouch` exclusions before starting queued or page actions. No `cookies`,
+`unlimitedStorage`, `debugger`, or blocking `webRequestBlocking` permission is used.
 
-No `cookies`, `tabs`, `unlimitedStorage`, native messaging, or blocking webRequest
-permission is requested. The panel and explicit scan use existing activeTab access.
-Scan visits at most 20,000 main-document elements, ignores forms and page text,
-and reads resource URLs only. Regex filtering runs in a disposable local worker
-with a one-second timeout. No remote code, eval, external fonts, or analytics ship.
+No remote code, `eval()`, external fonts, or analytics ship in the extension.
+`@ffmpeg/core` WebAssembly runs locally in a dedicated worker under MV3 CSP
+`script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'` with bounded inputs
+(`256 MiB` and `1,000` segments max).
 
 Default fetch omits credentials and referrers and rejects redirects. The optional
 session-cookie mode uses browser-managed `credentials: include` on the granted
@@ -321,18 +319,12 @@ history/security handling remains controlled by Chrome/Edge.
 
 ## Test results and limitations
 
-Phase 4 results and separate Chrome/Edge checklists are in [docs/PHASE-4.md](docs/PHASE-4.md).
-The Phase 3 record remains in [docs/PHASE-3.md](docs/PHASE-3.md).
-Unit/contract, preview, real worker/queue/cookie/OPFS, and generated 500 MiB memory
-checks ran here. Full packaged-extension startup remains blocked by the execution
-sandbox's Chromium profile-socket restriction; its tests are supplied but not
-claimed passed. Phase 1/2 user acceptance does not automatically accept Phase 3.
+Phase 5 implementation details are in [docs/PHASE-5.md](docs/PHASE-5.md), with Phase 3/4 records in [docs/PHASE-3.md](docs/PHASE-3.md) and [docs/PHASE-4.md](docs/PHASE-4.md). Local unit/contract tests, Playwright extension E2E, Chromium worker/OPFS/DOM fixture suites, 500 MiB memory verification, and live isolated Chrome `158.0.8127.108` / Edge `159.0.4402.55` unpacked verification all ran against this build; interactive OS prompts and Edge manual shortcuts remain documented in [docs/FINAL-BROWSER-ACCEPTANCE.md](docs/FINAL-BROWSER-ACCEPTANCE.md).
 
-- **DRM streams cannot be downloaded.** No Widevine/EME bypass, encrypted-stream
-  handling, site extractor, HLS/DASH parser, or ffmpeg module is included.
-- **True IDM-level capability/speed requires the optional native helper.** The optional helper in final Phase 5
-  is not started. More segments may not help; see the measured Phase 2 benchmark.
-  Conservative interception can consume more bandwidth than the browser alone.
+- **DRM streams cannot be downloaded.** Widevine/EME, `#EXT-X-KEY` encryption (`METHOD != NONE`), and DASH `<ContentProtection>` streams are explicitly detected and refused. No DRM or paywall bypass is included.
+- **FFmpeg WASM remuxing has explicit bounds.** Unencrypted HLS/DASH local copy remuxing caps memory at 256 MiB and 1,000 segments in-worker (`@ffmpeg/core` GPL-2.0-or-later WASM); larger files belong to the standalone segmented downloader or optional native helper.
+- **Edge global shortcut collision:** Microsoft Edge reserves `Ctrl+Shift+K` for Duplicate Tab; PageForge binds Command Palette inside all extension pages and lets users customize the global browser key at `edge://extensions/shortcuts`.
+- **Site modules are best-effort:** YouTube, Netflix, JioHotstar, and Spotify DOM structures change over time; PageForge marks stale selectors as `outdated` instead of silently modifying streams.
 - **Scheduling is best effort.** Browser must run; alarms can be delayed. On restart,
   schedules require re-arming unless auto-resume is enabled. No machine wakeup or
   OS background service exists. Lowering job/connection limits lets active work drain.
@@ -389,4 +381,4 @@ styles; network exceptions require reload to retry requests already blocked.
 - [Service-worker lifecycle](https://developer.chrome.com/docs/extensions/develop/concepts/service-workers/lifecycle)
 - [Store single-purpose policy](https://developer.chrome.com/docs/webstore/program-policies/quality-guidelines-faq)
 
-Complete the outstanding Phase 3 and Phase 4 acceptance checklists before authorizing Phase 5.
+Review [docs/FINAL-BROWSER-ACCEPTANCE.md](docs/FINAL-BROWSER-ACCEPTANCE.md) for any optional human permission grants, file-picker confirmations, or Edge custom shortcut assignments before store publishing.

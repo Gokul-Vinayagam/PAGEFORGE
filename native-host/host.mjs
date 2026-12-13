@@ -26,7 +26,7 @@ export async function handleNativeRequest(raw) {
     return {
       ok: true,
       name: 'com.pageforge.helper',
-      version: '0.4.0',
+      version: '0.5.0',
       nodeVersion: process.version,
     };
   }

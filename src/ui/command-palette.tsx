@@ -85,11 +85,12 @@ export function CommandPalette(): ReactNode {
     };
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('pageforge:toggle-palette', onCustomToggle);
-    chrome.runtime?.onMessage?.addListener(onRuntimeMessage);
+    if (typeof chrome !== 'undefined') chrome.runtime?.onMessage?.addListener(onRuntimeMessage);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('pageforge:toggle-palette', onCustomToggle);
-      chrome.runtime?.onMessage?.removeListener(onRuntimeMessage);
+      if (typeof chrome !== 'undefined')
+        chrome.runtime?.onMessage?.removeListener(onRuntimeMessage);
     };
   }, [open]);
 

@@ -4,6 +4,7 @@ import manifest from '../../public/manifest.json';
 describe('production manifest contract', () => {
   it('keeps permissions minimal and has no automatic site access', () => {
     expect(manifest.manifest_version).toBe(3);
+    expect(manifest.version).toBe('0.5.0');
     expect(manifest.permissions).toEqual([
       'storage',
       'activeTab',

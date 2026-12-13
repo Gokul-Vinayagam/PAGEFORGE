@@ -221,6 +221,7 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
         <div className="action-row">
           <button
             type="button"
+            className="primary"
             onClick={() => void toggleMonitor()}
             disabled={busy || !isExtension}
           >
@@ -288,7 +289,12 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
           />
         </div>
         <div className="action-row">
-          <button type="button" onClick={() => void inspectManifest()} disabled={busy}>
+          <button
+            type="button"
+            className="primary"
+            onClick={() => void inspectManifest()}
+            disabled={busy}
+          >
             Inspect manifest
           </button>
         </div>
@@ -317,7 +323,12 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
               </div>
             )}
             <div className="action-row">
-              <button type="button" onClick={() => void startRemux()} disabled={busy}>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => void startRemux()}
+                disabled={busy}
+              >
                 Remux locally (FFmpeg WASM)
               </button>
               {busy && (

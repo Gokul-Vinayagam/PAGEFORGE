@@ -6,7 +6,13 @@ test('preview is honest and all UI entry points render without errors', async ({
   await page.goto('/popup.html');
   await expect(page.getByText(/Design preview · Load dist/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open page panel' })).toBeDisabled();
-  await expect(page.getByText('Phase 04 · Available')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Downloads/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Media & streams/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Power tools/ })).toBeVisible();
+  await page.goto('/media.html');
+  await expect(page.getByRole('heading', { name: 'Inspect & remux media.' })).toBeVisible();
+  await page.goto('/tools.html');
+  await expect(page.getByRole('heading', { name: 'Power tools & site modules.' })).toBeVisible();
   await page.goto('/options.html');
   await expect(page.getByLabel('Never-touch domains')).toHaveValue(/paypal\.com/u);
   await expect(page.getByRole('button', { name: 'Save settings' })).toBeDisabled();
@@ -89,4 +95,21 @@ test('blocker dashboard stages validated imports, stays off and fits mobile/dark
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Phase 5 workspaces render cleanly on narrow dark viewport without overflow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  for (const path of ['/editor.html', '/scripts.html', '/media.html', '/tools.html']) {
+    const errors: string[] = [];
+    page.on('pageerror', (err) => errors.push(err.message));
+    await page.goto(path);
+    await expect(page.locator('h1')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    expect(errors).toEqual([]);
+  }
 });

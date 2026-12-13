@@ -1,7 +1,17 @@
 # Changelog
 
-Changes below describe local source delivery. No GitHub release or version tag is
-claimed. Package/manifest version remains 0.4.0; Phase 3/4 acceptance is pending.
+Changes below describe local repository delivery. No GitHub release or push has
+been performed without user authorization.
+
+## 0.5.0 — local Phase 5 delivery (`main`)
+
+- **5A Page Editor:** Shadow DOM visual picker, stable selector generator, live style panel, per-origin IDB rules, SPA observer reapply, Undo last/all, and broken-selector diagnostics (`src/editor/`, `editor.html`).
+- **5B Userscripts & One-Click Tools:** Code-split CodeMirror 6 + Lezer CSS/JS linting, `.user.js` parser executing strictly in MV3 `chrome.userScripts` `USER_SCRIPT` world, plus smart dark mode, reader view, text zoom, copy/selection restoration, and visible expansion toggles (`src/userscripts/`, `src/oneclick/`, `scripts.html`).
+- **5C Media & Local FFmpeg WASM:** Opt-in observational `webRequest` stream monitor, direct segmented download routing, pure-TS HLS/DASH parser with explicit encryption/DRM refusal, and bounded local `@ffmpeg/core` copy remux worker (256 MiB / 1000 segment ceiling) (`src/media/`, `media.html`).
+- **5D Site Modules:** Isolated, opt-in (OFF by default) adapters for YouTube, Netflix, JioHotstar, and Spotify with health/outdated diagnostics (`src/modules/`).
+- **5E Power Tools & Command Palette:** `0.1x–16x` HTML5 video controller + A–B loop/PiP/frame PNG, viewport/region/full-page PNG + pure-TS `%PDF-1.4` export, opt-in `tabs` session/duplicate/suspend manager, link/image Markdown & dimension gallery, clipboard tracking cleaner, opt-in DNR param/HTTPS/UA rules (`id >= 200_000`), and `Ctrl+Shift+K` Command Palette (`src/powertools/`, `tools.html`).
+- **5F & 5G Polish, Licensing & Optional Native Helper:** `React.lazy` UI code splitting, responsive dark/light accessibility checks, 223-package dependency license audit + notices (explicit `GPL-2.0-or-later` notice for `@ffmpeg/core`), and optional allowlisted Node Native Messaging helper (`native-host/`).
+- **Phase 3/4 Reliability Fixes:** `ensurePermissions` fast-path to prevent duplicate Chrome 158 host prompts, live permission state listeners on grant lists, `try/finally` busy-state cleanup, and Zapper Undo race fix (`src/shared/permissions.ts`, `src/background/blocker.ts`).
 
 ## Unreleased — Windows acceptance & browser fixes
 

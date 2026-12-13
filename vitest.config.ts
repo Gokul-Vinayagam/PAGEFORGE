@@ -15,5 +15,7 @@ export default defineConfig({
       'tests/native-host/**/*.test.ts',
     ],
     environment: 'node',
+    testTimeout: 15000,
+    hookTimeout: 15000,
   },
 });

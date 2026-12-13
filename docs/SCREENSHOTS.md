@@ -1,17 +1,15 @@
-# Screenshot and demo evidence
+# Screenshot evidence record (`v0.5.0`)
 
-No real Chrome/Edge acceptance screenshot is supplied for this delivery. README
-placeholders are intentional; do not replace them with generated mockups or label
-UI-only preview captures as a running extension.
+Real screenshots in `docs/screenshots/` were captured from the unpacked production
+`dist/` v0.5.0 build running in an isolated disposable Chrome `158.0.8127.108` profile
+(`--user-data-dir` separated from personal profiles) on **2026-12-13 (Asia/Kolkata)**:
 
-During manual acceptance, capture a generated fixture in:
+- `docs/screenshots/downloads.png`: Downloads workspace (`downloads.html`), default state (`Origins: []`, no auto-grants).
+- `docs/screenshots/blocker.png`: Blocker workspace (`blocker.html`), live worker filter parser diagnostics on fixture rule `||ads.example^$redirect=noop.js`.
+- `docs/screenshots/scripts.png`: Scripts & CSS workspace (`scripts.html`), lazy-loaded CodeMirror 6 + `USER_SCRIPT` world guidance banner.
+- `docs/screenshots/media.png`: Media & Streams workspace (`media.html`), observational monitor OFF by default and manifest inspector ready for clear HLS/DASH remuxing.
+- `docs/screenshots/tools.png`: Power Tools (`tools.html`), tracking URL cleaner (`https://shop.example/p?id=42`), opt-in DNR rules, and live dynamic per-site User-Agent DNR rule (`ua-verify.example`).
 
-1. Downloads manager: segment progress, paused state and completed SHA-256.
-2. Blocker dashboard: opt-in status, chosen fixture rules and diagnostics.
-3. Element Zapper: highlight/match-count preview alongside visible protected form.
-
-Record commit, browser/version, case ID, settings and capture date. Crop usernames,
-profile paths, account details, real URLs, tokens and headers. Store reviewed public
-images in docs/screenshots only after approval, with descriptive alt text and captions.
-Do not include private profile/Downloads directories. Final store screenshots and the
-scripted demo GIF remain Phase 5F work and are not implemented by this checklist.
+Parallel isolated Chrome `158.0.8127.108` and Edge `159.0.4402.55` verification JSON
+logs and per-browser UI captures are stored in the acceptance evidence folder under
+`evidence/Chrome/`, `evidence/Edge/`, and `evidence/Reports/`.

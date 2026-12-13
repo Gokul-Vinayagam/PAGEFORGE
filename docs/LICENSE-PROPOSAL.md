@@ -38,21 +38,19 @@ SOFTWARE.
 
 ## Dependency review
 
-The unchanged lockfile declares four production dependencies, all MIT:
-`@noble/hashes` 2.5.0, `react` 19.3.1, `react-dom` 19.3.1 and `scheduler` 0.28.0.
-Their installed LICENSE files were read and copied in full into
-[THIRD-PARTY-NOTICES.txt](../public/THIRD-PARTY-NOTICES.txt), which Vite copies into
-both dist and the extension ZIP. These texts require retaining copyright and
-permission notices with covered distributions; the proposed PageForge notice does
-not replace them. This production dependency inventory raises no conflicting
-license label with the proposed MIT choice; it is not a claim that all future code
-or external lists have been licensed.
+The v0.5.0 lockfile declares **26 runtime dependencies** across React, Noble hashes, CodeMirror 6 + Lezer CSS/JS parsers, and local FFmpeg WebAssembly tooling:
 
-The [complete lockfile metadata inventory](dependency-licenses.json) covers 201
-entries, including optional platform packages: 154 MIT, 19 Apache-2.0, 12 MPL-2.0,
-6 BSD-2-Clause, 2 BSD-3-Clause, 6 ISC and 2 BlueOak-1.0.0. None lacks a license field.
-Non-MIT entries are development dependencies; they are not in the four-package
-production dependency graph. Metadata counts are not a substitute for source review
+- **25 runtime packages are MIT**: `@codemirror/*`, `@lezer/*`, `@marijn/find-cluster-break`, `crelt`, `style-mod`, `w3c-keyname`, `@ffmpeg/ffmpeg`, `@ffmpeg/util`, `@ffmpeg/types`, `@noble/hashes`, `react`, `react-dom`, and `scheduler`.
+- **1 runtime package is `GPL-2.0-or-later`**: `@ffmpeg/core` 0.12.10, copied as standalone worker WebAssembly assets (`dist/ffmpeg/ffmpeg-core.js` and `dist/ffmpeg/ffmpeg-core.wasm`) and dynamically loaded on user demand inside the isolated remux worker.
+
+All installed runtime notices are collected in
+[THIRD-PARTY-NOTICES.txt](../public/THIRD-PARTY-NOTICES.txt), which Vite copies into
+both `dist/` and the packaged extension ZIP. **Important legal notice:** while PageForge source code is proposed for MIT licensing, distributing the bundled GPL-2.0-or-later `@ffmpeg/core` WASM binary triggers GPLv2+ distribution compliance requirements (or keeping `@ffmpeg/core` out of core store bundles / documenting corresponding source availability). Confirm legal distribution choice before public release.
+
+The [complete lockfile metadata inventory](dependency-licenses.json) covers **223**
+entries, including optional development/platform packages: **175** `MIT`, **19** `Apache-2.0`,
+**12** `MPL-2.0`, **6** `BSD-2-Clause`, **6** `ISC`, **2** `BSD-3-Clause`,
+**2** `BlueOak-1.0.0`, and **1** `GPL-2.0-or-later`. None lacks a license field.
 when redistributing tool binaries, copied helper code or node_modules. Source archives
 exclude node_modules. Preserve each redistributed component's license and NOTICE
 files, and review file/source obligations before copying code under different terms.

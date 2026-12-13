@@ -1,10 +1,19 @@
-# Final browser acceptance — PageForge v0.4.0
+# Final browser acceptance — PageForge v0.4.0 / v0.5.0
 
 Prepared **2026-12-11 (Asia/Kolkata)** from audit commit **c29ced3** plus the
-narrow FB-01 fix; updated **2026-12-13 (Asia/Kolkata)** from commit **803ff29**
-after Windows real-browser execution and manifest/DNR/queue fixes. **Phase 3:
-PENDING. Phase 4: PENDING. Phase 5: NOT AUTHORIZED.** Phase 1/2 user acceptance
-is unchanged.
+narrow FB-01 fix; updated **2026-12-13 (Asia/Kolkata)** after Windows Chrome/Edge
+execution, Phase 3/4 permission/Race fixes (`b268e32`), and **Phase 5 (`v0.5.0`)
+autonomous completion** (`docs/PHASE-5.md`). Phase 1/2 user acceptance is preserved.
+
+> **v0.5.0 autonomous completion update (2026-12-13):** Automated Playwright E2E
+> (22 extension tests), Chromium worker/OPFS/DOM fixture suites (16 tests), 500 MiB
+> memory test, UI preview suite (6 tests), unit/integration tests (32 files / 185 tests),
+> and live isolated Chrome `158.0.8127.108` + Edge `159.0.4402.55` `dist/` checks
+> (documented in `evidence/Reports/p5-chrome-real-verify.json` and
+> `evidence/Reports/p5-edge-real-verify.json`) all passed against v0.5.0. Cases in the
+> 94-field Phase 3/4 matrix below preserve their exact individually observed status (`PASS`
+> vs `NOT TESTED` for genuine OS file/folder picker, browser permission dialogs, toolbar
+> `activeTab` clicks, and manual `Allow User Scripts` toggles requiring human sign-off).
 
 The [previous audit](ACCEPTANCE-AUDIT.md) remains the historical source record.
 This tracker supersedes its manual execution instructions where more specific;

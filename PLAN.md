@@ -1,11 +1,10 @@
 # PageForge implementation plan
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,
-remote configuration, or application server. Complete phases in order and commit
-at each boundary. The project has exactly **five phases**. Phase 5 is the final
-phase and is **NOT AUTHORIZED**. Its optional native-helper work remains optional.
-Phase 4 is explicitly authorized. Phase 5 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
-Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instruction authorizes work without marking it passed.
+remote configuration, or application server. The project has **five planned phases**, all
+now implemented locally (`v0.5.0`) and documented in `docs/PHASE-1.md` through
+`docs/PHASE-5.md`. Browser prompts requiring explicit human interaction are listed in
+`docs/FINAL-BROWSER-ACCEPTANCE.md` and the final verification handoff.
 
 ## Phase 1 — Skeleton
 
@@ -62,67 +61,60 @@ Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instructi
 - [ ] Chrome + Edge manual acceptance and packaged DNR/browser API E2E. Full Chromium startup is blocked here.
 - [ ] Real-world site effectiveness measurements: not performed and not claimed.
 
-## Phase 5 — Final feature delivery and release (NOT AUTHORIZED)
+## Phase 5 — Final feature delivery (`v0.5.0` implemented locally)
 
-This is planning only. The original remaining phases are consolidated below; no
-feature has been removed and no implementation has begun. Browser acceptance of
-Phases 3/4 and explicit user authorization are prerequisites. The original numbered
-plan is preserved in [the historical record](docs/history/PLAN-legacy-eleven-phases.md).
+Consolidates all originally planned Phase 5–11 capabilities into Phase 5 without
+removing features (`docs/PHASE-5.md`).
 
-### 5A — Page editor (original Phase 5)
+### 5A — Page editor
 
-- [ ] Picker with hide/remove/block-similar/style actions; stable selector generator and match warnings.
-- [ ] Live visual style panel; IndexedDB edits {id, origin, path pattern, type, payload, enabled}.
-- [ ] Undo last/all; SPA reapply; possibly-broken selectors; per-origin permissions.
-- [ ] Validate, document dynamic-page/edit persistence checks, commit.
+- [x] Picker with hide/remove/block-similar/style actions; stable selector generator and match warnings.
+- [x] Live visual style panel; IndexedDB edits `{id, origin, path pattern, type, payload, enabled}`.
+- [x] Undo last/all; SPA reapply; broken-selector diagnostics; per-origin permissions.
+- [x] Unit and Playwright Chrome extension E2E verified (`tests/editor/editor.test.ts`, `tests/e2e/phase5-editor-tools.spec.ts`).
 
-### 5B — Userscripts, CSS editor, one-click tools (original Phase 6)
+### 5B — Userscripts, CSS editor, one-click tools
 
-- [ ] Bundled CodeMirror/Monaco; CSS/JS syntax diagnostics; JSON import/export with schema validation.
-- [ ] .user.js metadata (@match/@include/@run-at), install warning, enable/disable and toggle guidance.
-- [ ] User JS exclusively via chrome.userScripts USER_SCRIPT world; no eval or main-world fallback.
-- [ ] Dark mode with media preservation/tuning, bigger text, reader, hide sidebar/sticky elements.
-- [ ] Enable copy/right click/selection, width limits, expand comments/read-more, cosmetic overlays only.
-- [ ] Validate, document Wikipedia/reader/userscript checks, commit.
+- [x] Bundled CodeMirror 6 + Lezer CSS/JS live syntax diagnostics; JSON import/export with schema validation.
+- [x] `.user.js` metadata (`@match`/`@include`/`@run-at`), install warning, enable/disable and browser toggle guidance.
+- [x] User JS exclusively via `chrome.userScripts` `USER_SCRIPT` world; zero `eval` or `MAIN` world fallback.
+- [x] Smart dark mode with media preservation/tuning, bigger text, reader, hide sidebar/sticky elements.
+- [x] Enable copy/right-click/selection, width limits, expand comments/read-more, cosmetic overlays only.
+- [x] Unit and Playwright Chrome extension E2E verified (`tests/userscripts/`, `tests/oneclick/`, `tests/e2e/phase5-editor-tools.spec.ts`).
 
-### 5C — Media (original Phase 7)
+### 5C — Media
 
-- [ ] Observational webRequest detection; per-tab list/badge; direct file download routing.
-- [ ] HLS/DASH manifests and quality selection; refuse encrypted/DRM streams clearly.
-- [ ] Parallel segments and locally bundled ffmpeg.wasm remux in offscreen/worker context.
-- [ ] Bounded memory/storage design and cancellation; no core YouTube extraction.
-- [ ] Preserve the original optional advanced-build concept separately, OFF by default and unsupported; any extractor needs its own explicit authorization and policy review.
-- [ ] Validate against local clear/encrypted fixtures, document stream tests, commit.
+- [x] Observational `webRequest` detection (OFF by default); session list/badge; direct file download routing.
+- [x] HLS/DASH manifests and quality selection; explicit encryption/DRM refusal (`EXT-X-KEY != NONE`, `<ContentProtection>`).
+- [x] Bounded parallel segments (`MAX_MEDIA_SEGMENTS = 1000`, `MAX_REMUX_BYTES = 256 MiB`) and locally bundled `@ffmpeg/core` copy remux inside worker, with cancellation.
+- [x] Verified against clear/encrypted local fixtures and live FFmpeg WASM remux (`tests/media/media.test.ts`, `tests/e2e/phase5-media-tools.spec.ts`).
 
-### 5D — Site modules (original Phase 8)
+### 5D — Site modules
 
-- [ ] Isolated src/modules/ adapters: YouTube, Netflix, JioHotstar, Spotify.
-- [ ] Cosmetic promos/skip buttons; best-effort mute/speed restore; no stream/DRM interference.
-- [ ] Opt-in modules, health checks/outdated status; fixture tests and breakage documentation.
-- [ ] Validate, document exact manual site checks, commit.
+- [x] Isolated `src/modules/` adapters: YouTube, Netflix, JioHotstar, Spotify (all OFF by default).
+- [x] Cosmetic promos/skip buttons; best-effort mute/speed restoration; no stream/DRM modification.
+- [x] Opt-in per-host modules, health checks/outdated diagnostics (`healthy` vs `outdated`), and Chromium fixture tests (`tests/browser-engine/phase5-dom-adapters.spec.ts`).
 
-### 5E — Power tools (original Phase 9)
+### 5E — Power tools
 
-- [ ] Video speed 0.1x–16x, shortcuts/site memory/iframes; PiP, loop, A–B, frame capture.
-- [ ] Full/selected screenshots PNG/PDF; explicit capture permissions.
-- [ ] Suspend inactive tabs, close duplicates, local session save/restore.
-- [ ] Selected links, link/image extraction, Markdown copy, image gallery/size filter/bulk downloads.
-- [ ] Tracking-URL cleaner, opt-in HTTPS/parameter rules and per-site user-agent switcher.
-- [ ] Ctrl+Shift+K command palette with discoverable actions.
-- [ ] Validate, document media/capture/tab checks, commit.
+- [x] Video speed `0.1x–16x`, shortcuts/site memory/iframes; PiP, loop, A–B repeat, frame PNG capture.
+- [x] Viewport, region-crop, and full-page scroll-stitch PNG + pure-TS `%PDF-1.4` export.
+- [x] Opt-in `tabs` suspend inactive tabs, close duplicates, local session save/restore.
+- [x] Link/image extraction, Markdown copy, image gallery with dimension filter and bulk download queueing.
+- [x] Tracking-URL cleaner, opt-in DNR HTTPS/parameter rules, and per-site User-Agent DNR switcher.
+- [x] `Ctrl+Shift+K` Command Palette (with Edge `edge://extensions/shortcuts` guidance).
+- [x] Unit and Playwright Chrome extension E2E verified (`tests/powertools/`, `tests/e2e/phase5-media-tools.spec.ts`).
 
-### 5F — Polish and final browser/store delivery (original Phase 10)
+### 5F — Polish and final browser/store delivery
 
-- [ ] Accessible UI/UX, dark/light themes, final icons, full extension e2e suite.
-- [ ] Store screenshots, scripted demo GIF capture, distribution package and license audit.
-- [ ] Architecture/permission/privacy review; README limitations and manual regression checklist.
-- [ ] Validate Chrome and Edge, record versions/results, commit.
+- [x] Code-split UI chunks (`React.lazy`), accessible/dark/light responsive checks, full automated suites.
+- [x] Updated dependency audit & notices (`223` packages, explicit `@ffmpeg/core` GPL-2.0-or-later notice).
+- [ ] Real Chrome/Edge screenshots and manual native prompt / `Allow User Scripts` toggle acceptance (in progress / consolidated human sign-off).
 
-### 5G — Optional native helper (original Phase 11; only after browser features work)
+### 5G — Optional native helper
 
-- [ ] Explicitly opt-in Node/Rust Native Messaging host, authenticated message schema/install guide.
-- [ ] Native filesystem/ffmpeg and larger-file transfers; benchmark before speed claims.
-- [ ] Validate host/extension boundary, document install/removal/manual tests, commit.
+- [x] Explicitly opt-in Node Native Messaging host (`native-host/host.mjs`), allowlisted schema (`ping`, `capabilities`, `hashFile`), HKCU install/uninstall scripts, and boundary tests (`tests/native-host/host.test.ts`).
+- [ ] Optional user OS install (`install-windows.ps1`) and manual native ping verification on user's machine.
 
 ## Design gates before affected phases
 

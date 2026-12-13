@@ -347,7 +347,7 @@ export function ToolsPage(): ReactNode {
             type="button"
             role="tab"
             aria-selected={section === key}
-            className={section === key ? '' : 'secondary'}
+            className={section === key ? 'primary' : 'secondary'}
             onClick={() => setSection(key)}
           >
             {label}
@@ -412,7 +412,7 @@ export function ToolsPage(): ReactNode {
                   <div className="action-row">
                     <button
                       type="button"
-                      className={cfg.enabled ? 'secondary' : ''}
+                      className={cfg.enabled ? 'secondary' : 'primary'}
                       onClick={() => void toggleModule(cfg)}
                       disabled={busy || !isExtension}
                     >
@@ -462,6 +462,7 @@ export function ToolsPage(): ReactNode {
           <div className="action-row">
             <button
               type="button"
+              className="primary"
               onClick={() => void runVideoAction('speed', speedInput)}
               disabled={busy || !isExtension}
             >
@@ -538,6 +539,7 @@ export function ToolsPage(): ReactNode {
             </button>
             <button
               type="button"
+              className="primary"
               onClick={() => void runVideoAction('capture-frame')}
               disabled={busy || !isExtension}
             >
@@ -565,6 +567,7 @@ export function ToolsPage(): ReactNode {
           <div className="action-row">
             <button
               type="button"
+              className="primary"
               onClick={() => void captureViewport()}
               disabled={busy || !isExtension}
             >
@@ -635,6 +638,7 @@ export function ToolsPage(): ReactNode {
           <div className="action-row">
             <button
               type="button"
+              className="primary"
               onClick={() =>
                 void run(async () => {
                   const ok = await ensurePermissions({ permissions: ['tabs'] });
@@ -676,6 +680,7 @@ export function ToolsPage(): ReactNode {
           </div>
           <button
             type="button"
+            className="primary"
             onClick={() =>
               void run(async () => {
                 const ok = await ensurePermissions({ permissions: ['tabs'] });
@@ -744,6 +749,7 @@ export function ToolsPage(): ReactNode {
           <div className="action-row">
             <button
               type="button"
+              className="primary"
               onClick={() =>
                 void run(async () => {
                   const res = await ptCall<{
@@ -830,6 +836,7 @@ export function ToolsPage(): ReactNode {
               <div className="action-row">
                 <button
                   type="button"
+                  className="primary"
                   onClick={() =>
                     void run(async () => {
                       const chosen = filteredImages.filter((i) => selectedImages.has(i.url));
@@ -900,6 +907,7 @@ export function ToolsPage(): ReactNode {
           <div className="action-row">
             <button
               type="button"
+              className="primary"
               onClick={() => {
                 const res = cleanUrlsInText(urlInput);
                 setCleanedPreview(res.cleanedText);
@@ -1005,6 +1013,7 @@ export function ToolsPage(): ReactNode {
           </div>
           <button
             type="button"
+            className="primary"
             onClick={() =>
               void run(async () => {
                 const res = await ptCall<{ uaRules: UaOverrideRule[] }>('save-ua', {
