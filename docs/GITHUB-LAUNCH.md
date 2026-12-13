@@ -13,5 +13,5 @@ Ready-to-publish metadata and launch assets for Astra after owner authorization:
 - **Release Notes Source:** [RELEASE-NOTES-v0.5.0.md](RELEASE-NOTES-v0.5.0.md)
 - **Release Assets Checklist:**
   1. Source archive: `artifacts/pageforge-source.zip` (complete Git repo + commit history, no binary WASM blobs)
-  2. Unpacked extension ZIP: `artifacts/pageforge-extension.zip` (only after resolving Corresponding Source compliance under `docs/FFMPEG-LICENSING.md`, or shipping a separated non-GPL core bundle)
-  3. Checksums file: `artifacts/SHA256SUMS.txt`
+  2. Public Chrome & Edge store-safe ZIPs (`npm run release:pack`): `release/v0.5.0/pageforge-chrome-v0.5.0.zip`, `release/v0.5.0/pageforge-edge-v0.5.0.zip`, `release/v0.5.0/SHA256SUMS.txt` (GPL-free; `Remux locally (FFmpeg WASM)` cleanly disabled)
+  3. Full local extension ZIP (`npm run package`): `artifacts/pageforge-extension.zip` (for local developer use only unless GNU GPL v2.0 Corresponding Source compliance is satisfied per `docs/FFMPEG-LICENSING.md`)

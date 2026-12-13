@@ -14,12 +14,10 @@ Recommended GitHub description:
 1. **Confirm Project License ([LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)):**
    - Replace `[CONFIRMED COPYRIGHT HOLDER]` if adopting root MIT `LICENSE` and set `package.json` metadata.
    - Keep `public/THIRD-PARTY-NOTICES.txt` intact (`25` MIT runtime dependencies + verbatim `GPL-2.0-or-later` notice for `@ffmpeg/core@0.12.10`).
-2. **Choose Binary / Store Distribution Path for `@ffmpeg/core@0.12.10` ([FFMPEG-LICENSING.md](FFMPEG-LICENSING.md)):**
-   - **Git Source Repo / `pageforge-source.zip`:** Ready to publish cleanly (contains zero binary FFmpeg/WASM assets).
-   - **Compiled `pageforge-extension.zip`:** Bundles `dist/ffmpeg/ffmpeg-core.wasm` (`--enable-gpl`, FFmpeg `5.1.4` + `libx264` + `libx265`). Before public binary upload or Chrome/Edge Web Store submission, either:
-     - Provide matching Corresponding Source tarball (`ffmpeg.wasm` / FFmpeg `5.1.4` + GPL codec sources) alongside GPLv2+ binary release assets, OR
-     - Split/strip `dist/ffmpeg/` from the MIT store build, OR
-     - Swap in a custom LGPLv2.1-only `--disable-gpl --disable-encoders` `-c copy` WASM build.
+2. **Public Store / End-User Packages vs Full Local WASM Build ([FFMPEG-LICENSING.md](FFMPEG-LICENSING.md), [DISTRIBUTOR-COMPLIANCE.md](DISTRIBUTOR-COMPLIANCE.md)):**
+   - **Store-Safe Public Release (`npm run release:pack` → `release/v0.5.0/`):** Generates `pageforge-chrome-v0.5.0.zip` and `pageforge-edge-v0.5.0.zip` with `@ffmpeg/core` (`GPL-2.0-or-later`) and `'wasm-unsafe-eval'` **excluded**, `THIRD-PARTY-NOTICES.txt` cleaned to MIT dependencies only, `ffmpeg-status.json` set to `{"bundled":false}`, and Edge `Alt+Shift+K` shortcut set, alongside `INSTALL.md`, `PRIVACY.md`, `CHANGELOG.md`, `VERSION.json`, `SHA256SUMS.txt`, and `store-submission/` listings + `1280x800` screenshots.
+   - **Git Source Repo / `artifacts/pageforge-source.zip`:** Pure source archive (contains zero binary FFmpeg/WASM assets).
+   - **Full Local `artifacts/pageforge-extension.zip` (`npm run package`):** Bundles `dist/ffmpeg/ffmpeg-core.wasm` (`--enable-gpl`, FFmpeg `5.1.4` + `libx264` + `libx265`). **Do NOT** upload this ZIP publicly or submit it to extension stores unless GNU GPL v2.0 Section 3 Corresponding Source compliance is fulfilled (or replaced by a custom LGPL-2.1 `-c copy` WASM build).
 3. **Verify Working Tree, Artifacts & Checksums:**
    - Run `git status --short`, `git log -5 --oneline`, and verify `artifacts/SHA256SUMS.txt` against `pageforge-extension.zip` and `pageforge-source.zip`.
    - Confirm no `.env`, credential files, personal profiles, or Playwright test scratch artifacts are staged.

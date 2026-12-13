@@ -18,6 +18,8 @@
     "check": "npm run lint && npm run test && npm run build",
     "fixtures": "node tests/fixtures/server.mjs",
     "package": "npm run build && node scripts/package.mjs",
+    "release:pack": "npm run build && node scripts/release.mjs",
+    "release:verify": "node scripts/verify-release.mjs",
     "format": "prettier --write .",
     "test:preview": "playwright test --config playwright.preview.config.ts",
     "fixtures:range": "node --import tsx tests/fixtures/range-server.ts",

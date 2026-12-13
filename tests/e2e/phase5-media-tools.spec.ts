@@ -222,6 +222,30 @@ test('media inspector refuses DRM streams and locally remuxes unencrypted HLS TS
       .join('');
   });
   expect(mp4HeaderHex).toBe('ftyp');
+
+  // 4. Verify store-safe mode when ffmpeg-status.json indicates FFmpeg WASM is omitted
+  const storeMedia = await context.newPage();
+  const storeErrors: string[] = [];
+  storeMedia.on('pageerror', (err) => storeErrors.push(err.message));
+  storeMedia.on('console', (msg) => {
+    if (msg.type() === 'error') storeErrors.push(msg.text());
+  });
+  await storeMedia.route('**/ffmpeg-status.json', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ bundled: false }),
+    }),
+  );
+  await storeMedia.goto(`chrome-extension://${extensionId}/media.html`);
+  await expect(storeMedia.getByText(/Local FFmpeg container remuxing is disabled/i)).toBeVisible();
+  await storeMedia.getByLabel('Manifest URL (.m3u8 or .mpd)').fill(`${serverUrl}/ok.m3u8`);
+  await storeMedia.getByRole('button', { name: 'Inspect manifest' }).click();
+  await expect(storeMedia.getByLabel('Stream variant')).toContainText(/Direct stream/);
+  await expect(
+    storeMedia.getByRole('button', { name: 'Remux locally (FFmpeg WASM)' }),
+  ).toBeDisabled();
+  expect(storeErrors).toEqual([]);
 });
 
 test('power tools, video speed, screenshots + PDF, link/image filters, URL cleaner, UA rules, and Command Palette work', async () => {

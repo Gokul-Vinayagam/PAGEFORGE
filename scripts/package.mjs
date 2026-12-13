@@ -5,6 +5,7 @@ import { zipSync } from 'fflate';
 const files = {};
 async function collect(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.name === '_metadata') continue;
     const path = join(directory, entry.name);
     if (entry.isDirectory()) await collect(path);
     else files[relative('dist', path).replaceAll('\\', '/')] = new Uint8Array(await readFile(path));

@@ -50,6 +50,7 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
     bytes: number;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [hasLocalFfmpeg, setHasLocalFfmpeg] = useState(true);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
@@ -64,6 +65,14 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
       setError(true);
       setMessage(e instanceof Error ? e.message : 'Unable to load media status.');
     });
+    if (isExtension) {
+      void fetch(chrome.runtime.getURL('ffmpeg-status.json'))
+        .then(async (res) => (res.ok ? ((await res.json()) as { bundled?: boolean }) : null))
+        .then((info) => {
+          if (info && info.bundled === false) setHasLocalFfmpeg(false);
+        })
+        .catch(() => setHasLocalFfmpeg(false));
+    }
   }, []);
 
   useEffect(() => {
@@ -137,6 +146,13 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
 
   async function startRemux(): Promise<void> {
     if (!manifest) return;
+    if (!hasLocalFfmpeg) {
+      setError(false);
+      setMessage(
+        'Local FFmpeg WASM is omitted in this GPL-free store package. Stream inspection, DRM refusal, and direct downloads remain active.',
+      );
+      return;
+    }
     setBusy(true);
     setError(false);
     setProgress(null);
@@ -278,6 +294,14 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
 
       <section className="card">
         <h2>HLS / DASH manifest inspector &amp; local FFmpeg remux</h2>
+        {!hasLocalFfmpeg && (
+          <p className="notice" role="status">
+            Local FFmpeg container remuxing is disabled in this redistributable store package
+            because the GPL-2.0-or-later @ffmpeg/core WASM binary is omitted until upstream
+            corresponding source obligations are packaged. HLS/DASH manifest parsing, DRM refusal,
+            Media Monitor, and direct segmented downloads remain fully active.
+          </p>
+        )}
         <div className="field">
           <label htmlFor="manifest-url">Manifest URL (.m3u8 or .mpd)</label>
           <input
@@ -327,7 +351,7 @@ export function MediaPage({ settings }: { settings: Settings }): ReactNode {
                 type="button"
                 className="primary"
                 onClick={() => void startRemux()}
-                disabled={busy}
+                disabled={busy || !hasLocalFfmpeg}
               >
                 Remux locally (FFmpeg WASM)
               </button>

@@ -148,6 +148,13 @@ minutes. It does not retain request URLs, tab URLs, browsing history or lifetime
 The badge is Chrome's native action count, not an invented blocked-ad count. API quota
 or permission failures are shown; they are never presented as measured zero.
 
+### For ordinary users & store packages
+
+Non-developers do **not** need Node.js, Git, or terminal commands: run `npm run release:pack` once during release packaging (or download the pre-built release folder `release/v0.5.0/`) and follow [docs/INSTALL-ORDINARY-USERS.md](docs/INSTALL-ORDINARY-USERS.md).
+
+- **`pageforge-chrome-v0.5.0.zip` & `pageforge-edge-v0.5.0.zip`** are Chrome Web Store and Microsoft Edge Add-ons ready **GPL-free store packages** (~343 KiB, omits the 32.2 MiB `@ffmpeg/core` GPLv2+ binary and `'wasm-unsafe-eval'`; `Remux locally (FFmpeg WASM)` is gracefully disabled with an on-screen notice while Media Monitor, HLS/DASH parsing, DRM refusal, direct downloads, and all Phase 1–5 tools remain active; Edge uses `Alt+Shift+K` for the global Command Palette shortcut).
+- **`artifacts/pageforge-extension.zip`** (`npm run package`) is the local developer self-build containing `@ffmpeg/core@0.12.10` (`GPL-2.0-or-later`) for in-browser container remuxing; do **not** distribute it publicly until GNU GPL v2.0 Section 3 Corresponding Source obligations are satisfied (see [docs/DISTRIBUTOR-COMPLIANCE.md](docs/DISTRIBUTOR-COMPLIANCE.md)).
+
 ### Development and checks
 
 ```sh
@@ -161,7 +168,9 @@ npm run test:e2e              # rebuild + packaged-extension integration tests
 npm run fixtures             # Phase 1 page fixture, port 4179
 npm run fixtures:range       # download/link/auth/failure fixtures, port 4180
 npm run benchmark            # local 1/4/8 segment benchmark, not an Internet speed claim
-npm run package              # artifacts/pageforge-extension.zip
+npm run package              # artifacts/pageforge-extension.zip (full local build w/ FFmpeg)
+npm run release:pack         # release/v0.5.0/ clean Chrome + Edge store packages & sums
+npm run release:verify       # extract and test Chrome & Edge store ZIPs in isolated browsers
 ```
 
 `PAGEFORGE_CHROMIUM_PATH` selects an existing compatible executable. Actual extension
@@ -326,8 +335,9 @@ Phase 5 implementation details are in [docs/PHASE-5.md](docs/PHASE-5.md), with P
 
 - **DRM streams cannot be downloaded.** Widevine/EME, `#EXT-X-KEY` encryption (`METHOD != NONE`), and DASH `<ContentProtection>` streams are explicitly detected and refused. No DRM or paywall bypass is included.
 - **FFmpeg WASM remuxing has explicit bounds.** Unencrypted HLS/DASH local copy remuxing caps memory at 256 MiB and 1,000 segments in-worker (`@ffmpeg/core` GPL-2.0-or-later WASM); larger files belong to the standalone segmented downloader or optional native helper.
-- **Edge global shortcut collision:** Microsoft Edge reserves `Ctrl+Shift+K` for Duplicate Tab; PageForge binds Command Palette inside all extension pages and lets users customize the global browser key at `edge://extensions/shortcuts`.
+- **Edge global shortcut collision:** Microsoft Edge reserves `Ctrl+Shift+K` for Duplicate Tab; the dedicated Edge package (`pageforge-edge-v0.5.0.zip`) assigns **`Alt+Shift+K`** globally, and all PageForge workspace pages bind the Command Palette header button and shortcut directly.
 - **Site modules are best-effort:** YouTube, Netflix, JioHotstar, and Spotify DOM structures change over time; PageForge marks stale selectors as `outdated` instead of silently modifying streams.
+- **Userscripts run strictly isolated:** Trusted scripts run solely inside Chrome's `chrome.userScripts` (`USER_SCRIPT` world) with zero `eval()`, gated behind explicit per-origin permissions and Chromium's browser User Scripts toggle.
 - **Scheduling is best effort.** Browser must run; alarms can be delayed. On restart,
   schedules require re-arming unless auto-resume is enabled. No machine wakeup or
   OS background service exists. Lowering job/connection limits lets active work drain.
@@ -347,10 +357,7 @@ Phase 5 implementation details are in [docs/PHASE-5.md](docs/PHASE-5.md), with P
   one ascending numeric range per line, at most 200 URLs; IPv6 literals are not
   supported by its bracket-pattern parser. Queue/storage admission can fail partway
   through a batch; already committed jobs remain visible and recoverable.
-- **Site modules break when sites change.** They are future best-effort helpers,
-  not DRM modifications. The blocker has a deliberately narrow grammar and quotas, not full uBlock/ABP parity.
-- Future userscripts require explicit trust and the `chrome.userScripts` world;
-  imported code's network/DOM policy must be resolved before Phase 5B.
+- The blocker has a deliberately narrow grammar and quotas, not full uBlock/ABP parity.
 - Chrome 120+ is the manifest baseline. Actual Chrome/Edge, older builds, managed
   policies, permission prompts, context menus and OS dialogs require manual checks.
 - Store approval is not guaranteed for the full roadmap's breadth. Review

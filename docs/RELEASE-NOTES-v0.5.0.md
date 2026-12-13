@@ -37,6 +37,6 @@ device with **zero telemetry, zero accounts, zero API keys, and zero remote code
 ## Requirements & Known Limits
 
 - **Supported browsers:** Chromium Manifest V3 `>= 120` (tested on Chrome `158` and Edge `159` on Windows 11).
-- **Edge shortcut note:** Microsoft Edge maps `Ctrl+Shift+K` to _Duplicate Tab_ by default; assign a custom global hotkey at `edge://extensions/shortcuts` or launch the Command Palette inside PageForge extension pages.
+- **Edge shortcut note:** Microsoft Edge maps `Ctrl+Shift+K` to _Duplicate Tab_ by default; the dedicated Edge store ZIP (`pageforge-edge-v0.5.0.zip`) binds **`Alt+Shift+K`** globally, while PageForge extension pages also open Command Palette directly.
 - **No DRM bypass:** Encrypted HLS streams (`#EXT-X-KEY` != `NONE`) and DRM-protected DASH manifests (`<ContentProtection>`) are refused.
-- **Third-party licenses & FFmpeg binary note:** Bundled extension ZIPs contain `@ffmpeg/core@0.12.10` (`GPL-2.0-or-later`); see `THIRD-PARTY-NOTICES.txt` and `docs/FFMPEG-LICENSING.md` for Corresponding Source obligations prior to public binary redistribution.
+- **Third-party licenses & store distribution note:** The public Chrome/Edge packages (`pageforge-chrome-v0.5.0.zip`, `pageforge-edge-v0.5.0.zip`) intentionally **omit `@ffmpeg/core`** (`GPL-2.0-or-later`) so they contain only MIT runtime dependencies; consequently, `Remux locally (FFmpeg WASM)` is gracefully disabled with an explanation banner, while Media Monitor, HLS/DASH manifest inspection, DRM refusal, and direct segmented downloads remain active. Full self-builds from source (`npm run package`) include `@ffmpeg/core` for local use; see `LICENSING-AND-COMPLIANCE.md` / `docs/FFMPEG-LICENSING.md` for unresolved GPLv2 Section 3 obligations on binary redistribution.
