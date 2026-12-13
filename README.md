@@ -9,7 +9,9 @@ opts into intercepting, and public filter-list URLs the user explicitly fetches 
 acceptance passed on the user's Chrome and Edge machines. Phase 3 acceptance is
 still unverified; the explicit Phase 4 request authorized proceeding without
 silently ticking that gate. See [PLAN.md](PLAN.md) and [docs/PHASE-4.md](docs/PHASE-4.md).
-No Phase 5–8 editor, userscript, media or site modules were started.
+The project now has exactly five phases. The final Phase 5 retains all remaining
+editor, userscript, media, site-module, power-tool and polish work; none is started
+or authorized. [Full feature scope](docs/FEATURES.md).
 
 **Acceptance audit (2026-12-10): both Phase 3 and Phase 4 remain PENDING.**
 Local automated checks pass after the fixes recorded in
@@ -20,7 +22,28 @@ startup is BLOCKED here; Edge/manual browser acceptance is NOT TESTED. Use the
 permission-removal fix are recorded in [FINAL-VERIFICATION.md](docs/FINAL-VERIFICATION.md).
 Unit tests and browser fixtures do not accept either phase by themselves.
 
-## What works
+**Repository delivery:** prepared locally; no GitHub repository/release has been
+published. See [delivery readiness](docs/DELIVERY-READINESS.md) for fresh versus reused checks.
+Repository-wide MIT licensing is proposed, awaiting the owner's exact
+copyright-holder confirmation. Existing notices are preserved; this is not a claim
+that the whole project is officially MIT-licensed.
+
+[Features](docs/FEATURES.md) · [Architecture](#architecture-and-persistence) ·
+[Acceptance](docs/FINAL-BROWSER-ACCEPTANCE.md) · [Contributing](CONTRIBUTING.md) ·
+[Security](SECURITY.md) · [Release guide](docs/RELEASING.md) · [Changelog](CHANGELOG.md)
+
+### Screenshots
+
+| View              | Evidence placeholder                                                                |
+| ----------------- | ----------------------------------------------------------------------------------- |
+| Downloads manager | Real Chrome/Edge screenshot pending; show a generated fixture, never a private URL. |
+| Blocker dashboard | Real extension screenshot pending; record browser/build and enabled settings.       |
+| Element Zapper    | Real fixture-page screenshot pending; preserve protected form visibility.           |
+
+No generated mockup is presented as a screenshot. Capture these during acceptance;
+see [the screenshot checklist](docs/SCREENSHOTS.md).
+
+## Implemented features (browser acceptance pending)
 
 - **Opt-in blocker, OFF by default:** build-time static advertising/tracker starter
   rules; validated dynamic ABP-subset lists; independent network/cosmetic/tracker
@@ -308,7 +331,7 @@ claimed passed. Phase 1/2 user acceptance does not automatically accept Phase 3.
 
 - **DRM streams cannot be downloaded.** No Widevine/EME bypass, encrypted-stream
   handling, site extractor, HLS/DASH parser, or ffmpeg module is included.
-- **True IDM-level capability/speed requires the optional native helper.** Phase 11
+- **True IDM-level capability/speed requires the optional native helper.** The optional helper in final Phase 5
   is not started. More segments may not help; see the measured Phase 2 benchmark.
   Conservative interception can consume more bandwidth than the browser alone.
 - **Scheduling is best effort.** Browser must run; alarms can be delayed. On restart,
@@ -333,7 +356,7 @@ claimed passed. Phase 1/2 user acceptance does not automatically accept Phase 3.
 - **Site modules break when sites change.** They are future best-effort helpers,
   not DRM modifications. The blocker has a deliberately narrow grammar and quotas, not full uBlock/ABP parity.
 - Future userscripts require explicit trust and the `chrome.userScripts` world;
-  imported code's network/DOM policy must be resolved before Phase 6.
+  imported code's network/DOM policy must be resolved before Phase 5B.
 - Chrome 120+ is the manifest baseline. Actual Chrome/Edge, older builds, managed
   policies, permission prompts, context menus and OS dialogs require manual checks.
 - Store approval is not guaranteed for the full roadmap's breadth. Review

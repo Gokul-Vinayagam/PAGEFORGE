@@ -1,0 +1,34 @@
+name: Browser acceptance result
+description: Record an actual Chrome or Edge case without inferring other cases.
+title: '[Acceptance]: '
+body:
+  - type: input
+    id: case
+    attributes:
+      label: Case ID and tested commit
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser version, OS and disposable profile label
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Actual result
+      options:
+        - NOT TESTED
+        - PASS
+        - FAIL
+        - BLOCKED
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Steps, observed results and evidence
+      description: Cover every required substep and list unexecuted ones; redact private data.
+    validations:
+      required: true

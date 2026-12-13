@@ -1,0 +1,18 @@
+{
+  "testedInputsUnchanged": 157,
+  "chromeNotTested": 47,
+  "edgeNotTested": 47,
+  "workflowParsed": true,
+  "workflowCommands": [
+    "check",
+    "test:engine-browser",
+    "test:memory",
+    "test:preview",
+    "test:e2e",
+    "package"
+  ],
+  "independentSuiteOutputs": 3,
+  "relativeLinksValid": true,
+  "licenseNotAdopted": true,
+  "runtimeNoticesMatchInstalledLicenses": true
+}

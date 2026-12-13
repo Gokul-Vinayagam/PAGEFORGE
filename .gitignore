@@ -7,3 +7,6 @@ coverage/
 *.tsbuildinfo
 .env*
 .DS_Store
+Thumbs.db
+npm-debug.log*
+.pageforge-acceptance/

@@ -1,0 +1,11 @@
+{
+  "scan": "Limited private-key/GitHub/AWS/OpenAI token signatures, not exhaustive secret detection",
+  "currentFilesScanned": 243,
+  "historicalBlobsScanned": 316,
+  "matches": 0,
+  "archiveCrcValid": true,
+  "zipAdded": ["THIRD-PARTY-NOTICES.txt"],
+  "zipRemoved": [],
+  "existingZipEntriesChanged": [],
+  "sha256": "25299df00adc961ccd5f80b8802684f9d2041f8d70f92a4371750d05c4ea58ed"
+}

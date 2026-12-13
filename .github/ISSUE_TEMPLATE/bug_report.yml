@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible PageForge defect with sanitized fixture evidence.
+title: '[Bug]: '
+body:
+  - type: markdown
+    attributes:
+      value: 'For security issues use SECURITY.md. Never attach private URLs, credentials, HAR files or browser profiles.'
+  - type: input
+    id: environment
+    attributes:
+      label: Environment and build
+      description: Browser/version, OS, PageForge version and commit.
+    validations:
+      required: true
+  - type: input
+    id: case
+    attributes:
+      label: Acceptance case ID
+      description: For example P3-16 or P4-19; use not-applicable if unrelated.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Preconditions and exact steps
+      description: Use generated local fixtures; include grants, settings and lifecycle steps.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result
+      description: Include FAIL, BLOCKED or NOT TESTED substeps; never infer PASS.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized evidence
+      description: Short errors, log filenames and cropped fixture screenshots only.

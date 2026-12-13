@@ -1,0 +1,1412 @@
+{
+  "source": "package-lock.json at 482bff3; unchanged dependencies",
+  "entries": [
+    {
+      "package": "@cacheable/memory",
+      "version": "2.2.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@cacheable/utils",
+      "version": "2.5.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@esbuild/aix-ppc64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/android-arm",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/android-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/android-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/darwin-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/darwin-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/freebsd-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/freebsd-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-arm",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-ia32",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-loong64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-mips64el",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-ppc64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-riscv64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-s390x",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/linux-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/netbsd-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/netbsd-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/openbsd-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/openbsd-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/openharmony-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/sunos-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/win32-arm64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/win32-ia32",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@esbuild/win32-x64",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@eslint-community/eslint-utils",
+      "version": "4.10.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint-community/eslint-utils/node_modules/eslint-visitor-keys",
+      "version": "3.4.3",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint-community/regexpp",
+      "version": "4.12.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/config-array",
+      "version": "0.23.7",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/config-helpers",
+      "version": "0.7.0",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/core",
+      "version": "1.2.1",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/js",
+      "version": "10.0.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/object-schema",
+      "version": "3.0.5",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@eslint/plugin-kit",
+      "version": "0.7.3",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@humanfs/core",
+      "version": "0.19.2",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@humanfs/node",
+      "version": "0.16.8",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@humanfs/types",
+      "version": "0.15.0",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@humanwhocodes/module-importer",
+      "version": "1.0.1",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@humanwhocodes/retry",
+      "version": "0.4.3",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@isaacs/nonrecursive-glob-match",
+      "version": "1.1.0",
+      "license": "BlueOak-1.0.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@jridgewell/resolve-uri",
+      "version": "3.1.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@jridgewell/sourcemap-codec",
+      "version": "1.6.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@jridgewell/trace-mapping",
+      "version": "0.3.31",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@keyv/bigmap",
+      "version": "1.3.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@keyv/serialize",
+      "version": "1.1.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@noble/hashes",
+      "version": "2.5.0",
+      "license": "MIT",
+      "development": false,
+      "optional": false
+    },
+    {
+      "package": "@oxc-project/types",
+      "version": "0.161.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@playwright/test",
+      "version": "1.65.2",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@rolldown/binding-android-arm-eabi",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-android-arm64",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-darwin-arm64",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-darwin-x64",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-freebsd-x64",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-arm-gnueabihf",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-arm64-gnu",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-arm64-musl",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-ppc64-gnu",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-s390x-gnu",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-x64-gnu",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-linux-x64-musl",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-openharmony-arm64",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-wasm32-wasi",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-win32-arm64-msvc",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/binding-win32-x64-msvc",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "@rolldown/pluginutils",
+      "version": "1.1.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/chai",
+      "version": "5.2.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/chrome",
+      "version": "0.3.10",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/deep-eql",
+      "version": "4.0.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/esrecurse",
+      "version": "4.3.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/estree",
+      "version": "1.0.11",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/har-format",
+      "version": "1.2.16",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/json-schema",
+      "version": "7.0.15",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/node",
+      "version": "26.6.11",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/react",
+      "version": "19.3.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@types/react-dom",
+      "version": "19.3.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/eslint-plugin",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/eslint-plugin/node_modules/ignore",
+      "version": "7.0.17",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/parser",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/project-service",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/scope-manager",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/tsconfig-utils",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/type-utils",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/types",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/typescript-estree",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/utils",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@typescript-eslint/visitor-keys",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@vitest/mocker",
+      "version": "5.1.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "@vitest/spy",
+      "version": "5.1.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "acorn",
+      "version": "8.19.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "acorn-jsx",
+      "version": "5.3.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "ajv",
+      "version": "6.15.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "assertion-error",
+      "version": "2.0.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "balanced-match",
+      "version": "4.0.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "brace-expansion",
+      "version": "5.1.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "cacheable",
+      "version": "2.5.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "chai",
+      "version": "6.3.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "cross-spawn",
+      "version": "7.1.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "csstype",
+      "version": "3.2.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "debug",
+      "version": "4.4.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "deep-is",
+      "version": "0.1.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "detect-libc",
+      "version": "2.1.2",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "es-module-lexer",
+      "version": "2.3.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "esbuild",
+      "version": "0.28.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "escape-string-regexp",
+      "version": "4.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "eslint",
+      "version": "10.16.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "eslint-scope",
+      "version": "9.1.2",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "eslint-visitor-keys",
+      "version": "5.0.1",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "espree",
+      "version": "11.2.0",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "esquery",
+      "version": "1.7.0",
+      "license": "BSD-3-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "esrecurse",
+      "version": "4.3.0",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "estraverse",
+      "version": "5.3.0",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "estree-walker",
+      "version": "3.0.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "esutils",
+      "version": "2.0.3",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "expect-type",
+      "version": "1.4.0",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fake-indexeddb",
+      "version": "6.2.9",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fast-deep-equal",
+      "version": "3.1.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fast-json-stable-stringify",
+      "version": "2.1.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fast-levenshtein",
+      "version": "2.0.6",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fdir",
+      "version": "6.5.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fflate",
+      "version": "0.8.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "file-entry-cache",
+      "version": "11.1.5",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "find-up",
+      "version": "5.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "flat-cache",
+      "version": "6.1.23",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "flatted",
+      "version": "3.6.1",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "fsevents",
+      "version": "2.3.3",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "glob-parent",
+      "version": "6.0.2",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "globals",
+      "version": "17.15.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "hashery",
+      "version": "1.5.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "hookified",
+      "version": "1.15.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "ignore",
+      "version": "5.3.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "imurmurhash",
+      "version": "0.1.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "is-extglob",
+      "version": "2.1.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "is-glob",
+      "version": "4.0.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "isexe",
+      "version": "2.0.0",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "json-schema-traverse",
+      "version": "0.4.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "json-stable-stringify-without-jsonify",
+      "version": "1.0.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "keyv",
+      "version": "5.6.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "levn",
+      "version": "0.4.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "lightningcss",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "license": "MPL-2.0",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "locate-path",
+      "version": "6.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "magic-string",
+      "version": "1.4.5",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "minimatch",
+      "version": "11.0.12",
+      "license": "BlueOak-1.0.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "ms",
+      "version": "2.1.3",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "nanoid",
+      "version": "3.3.20",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "napi-windows-process-start-time",
+      "version": "0.1.0",
+      "license": "MIT",
+      "development": true,
+      "optional": true
+    },
+    {
+      "package": "natural-compare",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "obug",
+      "version": "3.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "optionator",
+      "version": "0.9.4",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "p-limit",
+      "version": "3.1.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "p-locate",
+      "version": "5.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "path-exists",
+      "version": "4.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "path-key",
+      "version": "3.1.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "picocolors",
+      "version": "1.1.1",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "picomatch",
+      "version": "4.0.7",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "playwright",
+      "version": "1.65.2",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "playwright-core",
+      "version": "1.65.2",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "postcss",
+      "version": "8.5.34",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "prelude-ls",
+      "version": "1.2.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "prettier",
+      "version": "3.10.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "punycode",
+      "version": "2.3.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "qified",
+      "version": "0.10.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "qified/node_modules/hookified",
+      "version": "2.2.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "react",
+      "version": "19.3.1",
+      "license": "MIT",
+      "development": false,
+      "optional": false
+    },
+    {
+      "package": "react-dom",
+      "version": "19.3.1",
+      "license": "MIT",
+      "development": false,
+      "optional": false
+    },
+    {
+      "package": "rolldown",
+      "version": "1.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "scheduler",
+      "version": "0.28.0",
+      "license": "MIT",
+      "development": false,
+      "optional": false
+    },
+    {
+      "package": "semver",
+      "version": "7.8.6",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "shebang-command",
+      "version": "2.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "shebang-regex",
+      "version": "3.0.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "source-map-js",
+      "version": "1.3.0",
+      "license": "BSD-3-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "std-env",
+      "version": "4.3.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "tinybench",
+      "version": "6.2.5",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "tinyexec",
+      "version": "1.5.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "tinyglobby",
+      "version": "0.2.17",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "ts-api-utils",
+      "version": "2.5.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "tsx",
+      "version": "4.23.15",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "type-check",
+      "version": "0.4.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "typescript",
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "typescript-eslint",
+      "version": "8.75.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "undici-types",
+      "version": "8.9.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "uri-js",
+      "version": "4.4.1",
+      "license": "BSD-2-Clause",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "vite",
+      "version": "8.4.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "vitest",
+      "version": "5.1.2",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "which",
+      "version": "2.0.2",
+      "license": "ISC",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "why-is-node-running",
+      "version": "3.2.1",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "word-wrap",
+      "version": "1.2.5",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    },
+    {
+      "package": "yocto-queue",
+      "version": "0.1.0",
+      "license": "MIT",
+      "development": true,
+      "optional": false
+    }
+  ]
+}

@@ -2,14 +2,20 @@ name: Check extension
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: pageforge-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -17,16 +23,28 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium
+      - name: Select full Chromium for every browser suite
+        run: node --input-type=module -e "import { chromium } from 'playwright'; import { appendFileSync } from 'node:fs'; appendFileSync(process.env.GITHUB_ENV, 'PAGEFORGE_CHROMIUM_PATH=' + chromium.executablePath() + '\n');"
+      - run: npm run test:engine-browser -- --output=test-results/engine
       - run: npm run test:memory
-      - run: npm run test:engine-browser
-      - run: npm run test:preview
-      - run: npx playwright test
-      - uses: actions/upload-artifact@v4
-        if: failure()
+      - run: npm run test:preview -- --output=test-results/preview
+      - run: npm run test:e2e -- --output=test-results/extension
+      - run: npm run package
+      - name: Preserve verification evidence, including failures
+        uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: verification-${{ github.sha }}
+          path: |
+            artifacts/
+            test-results/
+            playwright-report/
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
-          name: pageforge-unpacked
+          name: pageforge-unpacked-${{ github.sha }}
           path: dist/
+          if-no-files-found: error
+          retention-days: 14

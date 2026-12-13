@@ -2,7 +2,9 @@
 
 Local-only Chrome/Edge Manifest V3 extension. No AI, API keys, accounts, telemetry,
 remote configuration, or application server. Complete phases in order and commit
-at each boundary. Phase 11 is optional. Phase 4 is explicitly authorized. Phase 5 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
+at each boundary. The project has exactly **five phases**. Phase 5 is the final
+phase and is **NOT AUTHORIZED**. Its optional native-helper work remains optional.
+Phase 4 is explicitly authorized. Phase 5 must not begin. Phase 3 is implemented using the conservative handoff described in `docs/PHASE-3.md`.
 Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instruction authorizes work without marking it passed.
 
 ## Phase 1 — Skeleton
@@ -60,14 +62,21 @@ Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instructi
 - [ ] Chrome + Edge manual acceptance and packaged DNR/browser API E2E. Full Chromium startup is blocked here.
 - [ ] Real-world site effectiveness measurements: not performed and not claimed.
 
-## Phase 5 — Page editor
+## Phase 5 — Final feature delivery and release (NOT AUTHORIZED)
+
+This is planning only. The original remaining phases are consolidated below; no
+feature has been removed and no implementation has begun. Browser acceptance of
+Phases 3/4 and explicit user authorization are prerequisites. The original numbered
+plan is preserved in [the historical record](docs/history/PLAN-legacy-eleven-phases.md).
+
+### 5A — Page editor (original Phase 5)
 
 - [ ] Picker with hide/remove/block-similar/style actions; stable selector generator and match warnings.
 - [ ] Live visual style panel; IndexedDB edits {id, origin, path pattern, type, payload, enabled}.
 - [ ] Undo last/all; SPA reapply; possibly-broken selectors; per-origin permissions.
 - [ ] Validate, document dynamic-page/edit persistence checks, commit.
 
-## Phase 6 — Userscripts, CSS editor, one-click tools
+### 5B — Userscripts, CSS editor, one-click tools (original Phase 6)
 
 - [ ] Bundled CodeMirror/Monaco; CSS/JS syntax diagnostics; JSON import/export with schema validation.
 - [ ] .user.js metadata (@match/@include/@run-at), install warning, enable/disable and toggle guidance.
@@ -76,22 +85,23 @@ Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instructi
 - [ ] Enable copy/right click/selection, width limits, expand comments/read-more, cosmetic overlays only.
 - [ ] Validate, document Wikipedia/reader/userscript checks, commit.
 
-## Phase 7 — Media
+### 5C — Media (original Phase 7)
 
 - [ ] Observational webRequest detection; per-tab list/badge; direct file download routing.
 - [ ] HLS/DASH manifests and quality selection; refuse encrypted/DRM streams clearly.
 - [ ] Parallel segments and locally bundled ffmpeg.wasm remux in offscreen/worker context.
 - [ ] Bounded memory/storage design and cancellation; no core YouTube extraction.
+- [ ] Preserve the original optional advanced-build concept separately, OFF by default and unsupported; any extractor needs its own explicit authorization and policy review.
 - [ ] Validate against local clear/encrypted fixtures, document stream tests, commit.
 
-## Phase 8 — Site modules
+### 5D — Site modules (original Phase 8)
 
 - [ ] Isolated src/modules/ adapters: YouTube, Netflix, JioHotstar, Spotify.
 - [ ] Cosmetic promos/skip buttons; best-effort mute/speed restore; no stream/DRM interference.
 - [ ] Opt-in modules, health checks/outdated status; fixture tests and breakage documentation.
 - [ ] Validate, document exact manual site checks, commit.
 
-## Phase 9 — Power tools
+### 5E — Power tools (original Phase 9)
 
 - [ ] Video speed 0.1x–16x, shortcuts/site memory/iframes; PiP, loop, A–B, frame capture.
 - [ ] Full/selected screenshots PNG/PDF; explicit capture permissions.
@@ -101,14 +111,14 @@ Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instructi
 - [ ] Ctrl+Shift+K command palette with discoverable actions.
 - [ ] Validate, document media/capture/tab checks, commit.
 
-## Phase 10 — Polish
+### 5F — Polish and final browser/store delivery (original Phase 10)
 
 - [ ] Accessible UI/UX, dark/light themes, final icons, full extension e2e suite.
 - [ ] Store screenshots, scripted demo GIF capture, distribution package and license audit.
 - [ ] Architecture/permission/privacy review; README limitations and manual regression checklist.
 - [ ] Validate Chrome and Edge, record versions/results, commit.
 
-## Phase 11 — Optional native helper (only after 1–10 work)
+### 5G — Optional native helper (original Phase 11; only after browser features work)
 
 - [ ] Explicitly opt-in Node/Rust Native Messaging host, authenticated message schema/install guide.
 - [ ] Native filesystem/ffmpeg and larger-file transfers; benchmark before speed claims.
@@ -127,9 +137,9 @@ Its Chrome/Edge manual acceptance gate remains open; the later Phase 4 instructi
   imply full uBlock/IDM parity. Production per-site counts must use supported DNR mechanisms.
 - User scripts may perform their own network/DOM operations despite world isolation. Proposed
   policy: PageForge ships no networked scripts; locally imported user code is a separate explicit
-  trust decision. Revisit this with the user before Phase 6 if the no-network rule must cover it.
+  trust decision. Revisit this with the user before Phase 5B if the no-network rule must cover it.
 - Bundled ffmpeg.wasm may buffer substantial data; OPFS alone does not make a remux zero-copy.
-  Establish memory limits before Phase 7; fall back honestly instead of promising arbitrary size.
+  Establish memory limits before Phase 5C; fall back honestly instead of promising arbitrary size.
 - Store acceptance of this multi-feature scope is not guaranteed. Review single-purpose,
   user-code and permissions policies before distribution; propose a narrower core/companion
   split if necessary. No advanced site extractor or policy bypass is in this skeleton.
@@ -184,3 +194,12 @@ unauthorized. No acceptance box was checked based solely on local fixtures or mo
 Current automated evidence and the full-Chromium startup blocker are recorded in
 [FINAL-VERIFICATION.md](docs/FINAL-VERIFICATION.md). No permission was added;
 Phase 5 remains **NOT AUTHORIZED**.
+
+## GitHub delivery preparation — 2026-12-13
+
+- [x] Reuse unchanged test-input evidence; retain all 94 manual result fields as NOT TESTED.
+- [x] Consolidate original remaining features into final Phase 5 without implementing them.
+- [x] Prepare contribution/security/release documentation, issue templates and CI evidence retention.
+- [ ] Confirm copyright holder and final MIT adoption; proposal only, no root LICENSE.
+- [ ] Obtain exact repository URL and publication authorization; no remote or push.
+- [ ] Complete Phase 3/4 actual Chrome and Edge acceptance, then request Phase 5 authorization.
