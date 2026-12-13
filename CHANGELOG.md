@@ -3,6 +3,15 @@
 Changes below describe local source delivery. No GitHub release or version tag is
 claimed. Package/manifest version remains 0.4.0; Phase 3/4 acceptance is pending.
 
+## Unreleased — Windows acceptance & browser fixes
+
+- Fix initial settings seeding (`oldValue: undefined`) triggering `queue.pauseAll()` on fresh profiles (`src/background/index.ts`, `tests/integration/storage-init-queue.test.ts`).
+- Fix `||host/path` DNR compilation to match explicit ports such as `:4180` and `:5175` via `requestDomains` (`src/blocker/parser.ts`, `public/rules/trackers.json`).
+- Fix `Blocker` UI initial-load race and stale status clearing (`src/ui/blocker.tsx`).
+- Move `declarativeNetRequest` to required MV3 `permissions` for static `rule_resources` so unmodified `dist/` loads in Chrome 158 and Edge 159 while keeping `ads`/`trackers` disabled by default (`public/manifest.json`).
+- Include explicit `resourceTypes` (including `main_frame`) on `config.blocklist` DNR rules so domain blocklists block top-level navigations (`src/blocker/compile.ts`).
+- Verify `npm run check` (158 tests / 24 files), `test:engine-browser` (15), `test:memory` (500 MiB), `test:preview` (5), `test:e2e` (14), `npm run package`, and 16 / 94 zero-prompt Chrome 158 + Edge 159 acceptance cases (`docs/FINAL-BROWSER-ACCEPTANCE.md`).
+
 ## Unreleased — GitHub preparation
 
 - Consolidate the original remaining roadmap into final Phase 5, preserving scope

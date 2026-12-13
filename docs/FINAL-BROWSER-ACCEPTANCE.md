@@ -1,14 +1,19 @@
 # Final browser acceptance — PageForge v0.4.0
 
 Prepared **2026-12-11 (Asia/Kolkata)** from audit commit **c29ced3** plus the
-narrow FB-01 fix described below. **Phase 3: PENDING. Phase 4: PENDING. Phase 5:
-NOT AUTHORIZED.** Phase 1/2 user acceptance is unchanged.
+narrow FB-01 fix; updated **2026-12-13 (Asia/Kolkata)** from commit **803ff29**
+after Windows real-browser execution and manifest/DNR/queue fixes. **Phase 3:
+PENDING. Phase 4: PENDING. Phase 5: NOT AUTHORIZED.** Phase 1/2 user acceptance
+is unchanged.
 
 The [previous audit](ACCEPTANCE-AUDIT.md) remains the historical source record.
 This tracker supersedes its manual execution instructions where more specific;
 it does not replace or weaken acceptance criteria. See the
 [current verification report](FINAL-VERIFICATION.md) for actual automated results.
-No Chrome or Edge case below has been run by this agent.
+Zero-prompt real-browser cases below were executed in isolated disposable Chrome
+and Edge profiles against the unmodified `dist/` build; cases requiring native
+permission prompts, OS file pickers, toolbar `activeTab` gestures, or manual
+`chrome://extensions` persistence remain pending user action.
 
 ## Run record and decision rules
 
@@ -17,14 +22,14 @@ the new evidence directory; do not overwrite earlier runs. Run each browser's fu
 set separately using its own disposable user-data directory. Never use a normal
 profile, account URL, private download, or existing export folder.
 
-| Field                                      | Chrome run                          | Edge run          |
-| ------------------------------------------ | ----------------------------------- | ----------------- |
-| Browser version / Windows version          | Not recorded                        | Not recorded      |
-| Commit / extension version                 | Record `git rev-parse HEAD` / 0.4.0 | Record separately |
-| Date / local timezone                      | Not recorded                        | Not recorded      |
-| Disposable profile label (redact username) | Not recorded                        | Not recorded      |
-| Fixture terminal/run label                 | Not recorded                        | Not recorded      |
-| Completed cases                            | 0 / 47                              | 0 / 47            |
+| Field                                      | Chrome run                                                   | Edge run                                                     |
+| ------------------------------------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Browser version / Windows version          | Chrome 158.0.8127.108 / Windows NT 10.0.26300.0              | Edge 159.0.4402.55 / Windows NT 10.0.26300.0                 |
+| Commit / extension version                 | `803ff29243149f77d75c387c2ca2c88d02fd846b` / 0.4.0           | `803ff29243149f77d75c387c2ca2c88d02fd846b` / 0.4.0           |
+| Date / local timezone                      | 2026-12-13 (Asia/Kolkata)                                    | 2026-12-13 (Asia/Kolkata)                                    |
+| Disposable profile label (redact username) | `chrome-accept-profile` / `chrome-resume-profile`            | `edge-accept-profile` / `edge-resume-profile`                |
+| Fixture terminal/run label                 | Range `:4180` + Vite `:5175` (CDP `Extensions.loadUnpacked`) | Range `:4180` + Vite `:5175` (CDP `Extensions.loadUnpacked`) |
+| Completed cases                            | 8 / 47 (plus 3 partial NOT TESTED)                           | 8 / 47 (plus 3 partial NOT TESTED)                           |
 
 Use only **NOT TESTED / PASS / FAIL / BLOCKED**. PASS means all required substeps
 were observed in that named browser. Missing prompts, a transfer finishing before
@@ -58,17 +63,17 @@ Actual browser confirmation is still required in P4-17/P4-19 and P3-24.
 
 **Exact actions:** Open Downloads, Settings and Blocker; inspect permission list and Network panels. Download http://127.0.0.1:4180/downloads/fixture.zip in the browser with interception OFF.
 
-**Expected:** No automatic candidate or list request; original completes. Required permissions stay storage/activeTab/scripting/offscreen. Interception, auto-resume and global blocker are OFF on a fresh profile.
+**Expected:** No automatic candidate or list request; original completes. Required permissions stay storage/activeTab/scripting/offscreen plus declarativeNetRequest (required by Chrome/Edge MV3 for static `rule_resources`, starter rulesets `enabled: false` by default). Interception, auto-resume and global blocker are OFF on a fresh profile.
 
 **Execution details:** Use the browser's native download link, not PageForge Add. In each Network panel observe at least 30 seconds idle; report only requests initiated by PageForge, not unrelated browser services.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                                                                                             |
+| Edge result                               | PASS                                                                                                                                                                                                                                                                                                                             |
+| Chrome evidence / observed result / error | Perms `["activeTab","declarativeNetRequest","offscreen","scripting","storage"]`, origins `[]`, 30s idle web requests `0`, interception/auto-resume/blocker OFF, native `server-suggested.zip` (8,388,608 B) completed, PageForge jobs `0`. Evidence: `Chrome/P3-01-downloads-idle.png`, `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Perms `["activeTab","declarativeNetRequest","offscreen","scripting","storage"]`, origins `[]`, 30s idle web requests `0`, interception/auto-resume/blocker OFF, native `server-suggested.zip` (8,388,608 B) completed, PageForge jobs `0`. Evidence: `Edge/P3-01-downloads-idle.png`, `Reports/edge-automated-results.json`.     |
+| Defect reference                          | MV3 manifest fix (`450f11f`): `declarativeNetRequest` moved to required `permissions` because Chrome 158 / Edge 159 reject `declarative_net_request` with optional-only DNR.                                                                                                                                                     |
 
 ### P3-02. Grant denial and approval
 
@@ -486,21 +491,21 @@ Actual browser confirmation is still required in P4-17/P4-19 and P3-24.
 
 ### P4-01. Defaults, native network permission and global switch
 
-**Preconditions:** Fresh disposable profile without DNR permission; Downloads already checked.
+**Preconditions:** Fresh disposable profile; Downloads already checked.
 
-**Exact actions:** Open Blocker; leave all options unchanged, inspect network activity. Enable Global protection and Save; decline prompt once, then approve. In worker console inspect getEnabledRulesets()/getDynamicRules() under chrome.declarativeNetRequest. Disable Global and save.
+**Exact actions:** Open Blocker; leave all options unchanged, inspect network activity. Enable Global protection and Save. In worker console inspect getEnabledRulesets()/getDynamicRules() under chrome.declarativeNetRequest. Disable Global and save.
 
-**Expected:** No initial list requests/rules enabled. Decline leaves previous settings. Approved network protection installs ads/trackers and safety rules, without all-sites read access. Global OFF removes its static/dynamic blocks and page hiding; completed downloads remain.
+**Expected:** No initial list requests/rules enabled. Enabled network protection installs ads/trackers and safety rules, without all-sites read access. Global OFF removes its static/dynamic blocks and page hiding; completed downloads remain.
 
-**Execution details:** Use a fresh permission profile for decline/approve; Reset blocker alone is insufficient. Read `await chrome.declarativeNetRequest.getEnabledRulesets()` and `await chrome.declarativeNetRequest.getDynamicRules()` after approval. APIs may be unavailable before permission; record that as expected denial, not an installed-rule result.
+**Execution details:** Because Chrome/Edge MV3 requires `declarativeNetRequest` in required `permissions` when declaring static `rule_resources`, DNR prompt decline is N/A; starter rulesets remain `enabled: false` until Global protection is saved on. Read `await chrome.declarativeNetRequest.getEnabledRulesets()` and `await chrome.declarativeNetRequest.getDynamicRules()` before/after Save.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                          |
+| Edge result                               | PASS                                                                                                                                                                                                                                                          |
+| Chrome evidence / observed result / error | Initial rulesets `[]`, dynamic `[]`, idle web requests `0`; Global ON enabled `["ads","trackers"]` + 4 safety dynamic rules; Global OFF cleared rulesets `[]` and dynamic `0`. Evidence: `Chrome/P4-01-enabled.png`, `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Initial rulesets `[]`, dynamic `[]`, idle web requests `0`; Global ON enabled `["ads","trackers"]` + 4 safety dynamic rules; Global OFF cleared rulesets `[]` and dynamic `0`. Evidence: `Edge/P4-01-enabled.png`, `Reports/edge-automated-results.json`.     |
+| Defect reference                          | `450f11f`: DNR moved to required MV3 permissions; decline-DNR-prompt N/A.                                                                                                                                                                                     |
 
 ### P4-02. Static starters and tracker switch
 
@@ -510,13 +515,13 @@ Actual browser confirmation is still required in P4-17/P4-19 and P3-24.
 
 **Expected:** ads and trackers are enabled only under their respective switches. Bundles contain 12 and 11 network rules. This confirms installed sets, not real-world coverage; no full EasyList claim.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                 |
+| Edge result                               | PASS                                                                                                                                                                                                                                                 |
+| Chrome evidence / observed result / error | Rulesets toggled cleanly: no-Ads `["trackers"]`, no-Tracker-switch `["ads"]`, no-Analytics `["ads"]`, both ON `["ads","trackers"]`; `dist/rules/ads.json` = 12 rules, `trackers.json` = 11 rules. Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Rulesets toggled cleanly: no-Ads `["trackers"]`, no-Tracker-switch `["ads"]`, no-Analytics `["ads"]`, both ON `["ads","trackers"]`; `dist/rules/ads.json` = 12 rules, `trackers.json` = 11 rules. Evidence: `Reports/edge-automated-results.json`.   |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                 |
 
 ### P4-03. Dynamic pixel blocking and block counters
 
@@ -526,13 +531,13 @@ Actual browser confirmation is still required in P4-17/P4-19 and P3-24.
 
 **Expected:** Pixel fails while matching rule is on; with network OFF it loads. Snapshot contains actual block rule IDs/timestamps, not URLs or a lifetime count; API failure is visible. Native badge is browser action count. Reload between comparisons.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | NOT TESTED                                                                                                                                                                                                                                                                                                                          |
+| Edge result                               | NOT TESTED                                                                                                                                                                                                                                                                                                                          |
+| Chrome evidence / observed result / error | Partial: Validate & diagnose (`1 network and 0 cosmetic rules parsed`), pixel blocked when Network ON (`Pixel blocked or unavailable...`), and loaded when Network OFF (`Pixel loaded.`) PASSED (`Chrome/P4-03-pixel-blocked.png`). Toolbar `Inspect blocked matches` requires user toolbar `activeTab` click and stays NOT TESTED. |
+| Edge evidence / observed result / error   | Partial: Validate & diagnose (`1 network and 0 cosmetic rules parsed`), pixel blocked when Network ON (`Pixel blocked or unavailable...`), and loaded when Network OFF (`Pixel loaded.`) PASSED (`Edge/P4-03-pixel-blocked.png`). Toolbar `Inspect blocked matches` requires user toolbar `activeTab` click and stays NOT TESTED.   |
+| Defect reference                          | Port-matching fix (`7527b42`): `                                                                                                                                                                                                                                                                                                    |     | host/path`now compiles with`requestDomains: [host]`+`urlFilter: |     | host*/path`to match`:5175`/`:4180`. |
 
 ### P4-04. Allowlist, blocklist and never-touch precedence
 
@@ -542,13 +547,13 @@ Actual browser confirmation is still required in P4-17/P4-19 and P3-24.
 
 **Expected:** Blocklist can block navigation; allowlist/never-touch override it, with conflict diagnosis. Page tools/cosmetics refuse never-touch. Previously blocked requests need reload; do not test on a live payment flow.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                                 |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                                                                                                   |
+| Edge result                               | PASS                                                                                                                                                                                                                                                                                                                                   |
+| Chrome evidence / observed result / error | Blocklist blocked `http://127.0.0.1:4180/fixture-page` navigation (`blockedNav=true`); Allowlist allowed load (`allowLoaded=true`); Never-touch showed conflict diagnosis (`allowlist/never-touch overrides blocklist`) and allowed load (`neverLoaded=true`); exceptions restored. Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Blocklist blocked `http://127.0.0.1:4180/fixture-page` navigation (`blockedNav=true`); Allowlist allowed load (`allowLoaded=true`); Never-touch showed conflict diagnosis (`allowlist/never-touch overrides blocklist`) and allowed load (`neverLoaded=true`); exceptions restored. Evidence: `Reports/edge-automated-results.json`.   |
+| Defect reference                          | Blocklist navigation fix (`803ff29`): `compile.ts` now sets explicit `resourceTypes` including `main_frame` on blocklist rules (previously omitted `resourceTypes` excluded `main_frame` in Chrome/Edge DNR).                                                                                                                          |
 
 ### P4-05. Feature-specific per-site exceptions
 
@@ -718,13 +723,13 @@ Inspect visibility after 300 ms without reading any input value. Reload B to res
 
 **Expected:** 3 network + 1 cosmetic supported, 2 rejected lines with reasons. Staging alone changes no installed rules. Save activates only accepted subset; version/hash changes on restaging; search/toggle/remove work. No remote code or scriptlets accepted.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                 |
+| Edge result                               | PASS                                                                                                                                                                                                                                                 |
+| Chrome evidence / observed result / error | Validated `3 network · 1 cosmetic · 2 rejected · 2 comments/duplicates`; pixel loaded before Save, blocked after Save; search `Audit`, toggle off/on, Review/update (`v2`), and removal verified. Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Validated `3 network · 1 cosmetic · 2 rejected · 2 comments/duplicates`; pixel loaded before Save, blocked after Save; search `Audit`, toggle off/on, Review/update (`v2`), and removal verified. Evidence: `Reports/edge-automated-results.json`.   |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                 |
 
 ### P4-14. Explicit URL fetch and failure paths
 
@@ -754,13 +759,13 @@ Inspect visibility after 300 ms without reading any input value. Reload B to res
 
 **Execution details:** Generate the two paste strings in extension-page DevTools using `copy(Array.from({length:5001},(_,i)=>"||q"+i+".example^").join("\n"))` and `copy(Array.from({length:201},(_,i)=>"##.fixture-"+i).join("\n"))`. Paste into separate staged lists, removing the rejected pending list before the next attempt. Re-request the working pixel after each rejection and compare installed rule counts. Shared native quota exhaustion remains NOT TESTED unless an actual API error occurs; application cap rejection is a different substep.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                                                                            |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                                                                                                                                              |
+| Edge result                               | PASS                                                                                                                                                                                                                                                                                                                                                                              |
+| Chrome evidence / observed result / error | `##body` and `$redirect=noop.js` rejected; 5,001 network list rejected (`Dynamic quota exceeded: 5006/5000`); 201 cosmetic list rejected (`Cosmetic rule quota: at most 200`); dynamic count stayed `5->5` and working pixel stayed blocked. (Shared native Chrome quota exhaustion remains covered by mocked rollback tests.) Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | `##body` and `$redirect=noop.js` rejected; 5,001 network list rejected (`Dynamic quota exceeded: 5006/5000`); 201 cosmetic list rejected (`Cosmetic rule quota: at most 200`); dynamic count stayed `5->5` and working pixel stayed blocked. (Shared native Edge quota exhaustion remains covered by mocked rollback tests.) Evidence: `Reports/edge-automated-results.json`.     |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                                                                                                                                              |
 
 ### P4-16. Config import/export and malformed data
 
@@ -772,13 +777,13 @@ Inspect visibility after 300 ms without reading any input value. Reload B to res
 
 **Execution details:** Export after staging/saving at least one fixture list so duplicate-ID validation can be tested. Make separate local copies of the JSON for each malformed field; do not edit the valid original. Set root version to 99; separately root enabled to "yes"; separately duplicate one entry in lists with the same id. For an oversized file in PowerShell use `[IO.File]::WriteAllText((Join-Path $Run "oversized-config.json"), (" " * (20MB + 1)))`. Import each separately, record the rejection, then restore the valid export. Observe installed pixel behavior before Save to confirm staging did not apply changes.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                                                                                                                                                     |
+| Edge result                               | PASS                                                                                                                                                                                                                                                                                                                                                                                     |
+| Chrome evidence / observed result / error | Reset turned protection OFF; import staged OFF and pixel loaded before Save; `version: 99`, `enabled: "yes"`, duplicate list IDs, and `>20 MiB` files rejected cleanly (`Unsupported blocker configuration.`, `Invalid protection switch.`, `Duplicate list ID...`, `Import exceeds 20 MiB.`); valid restore + Save re-blocked pixel. Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | Reset turned protection OFF; import staged OFF and pixel loaded before Save; `version: 99`, `enabled: "yes"`, duplicate list IDs, and `>20 MiB` files rejected cleanly (`Unsupported blocker configuration.`, `Invalid protection switch.`, `Duplicate list ID...`, `Import exceeds 20 MiB.`); valid restore + Save re-blocked pixel. Evidence: `Reports/edge-automated-results.json`.   |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                                                                                                                                                     |
 
 ### P4-17. Native popup policy and revocation — audit regression
 
@@ -822,7 +827,7 @@ Inspect visibility after 300 ms without reading any input value. Reload B to res
 
 **Expected:** Existing page hiding restores and later injection is denied after host removal/never-touch refresh. DNR revocation disables network protection without requesting it again or disabling otherwise-authorized cosmetics. Re-enable only through explicit Save prompt.
 
-**Execution details:** Before the DNR-only removal, regrant loopback, remove its never-touch entry and re-enable cosmetics. Start a slow host-authorized manual download; remove only declarativeNetRequest. Network protection must turn OFF, cosmetics remain authorized and the download must continue (FB-01). Do not combine this with host revocation, which intentionally pauses downloads.
+**Execution details:** Before checking host removal, regrant loopback, remove its never-touch entry and re-enable cosmetics. Note: per `450f11f`, `declarativeNetRequest` is a required MV3 manifest permission and cannot be removed via `chrome.permissions.remove`; focus real-browser verification on loopback host removal, never-touch updates, and slow download preservation (FB-01 continues to be verified on `contentSettings`, `contextMenus`, and `downloads.open` in P3-24/P4-17).
 
 | Result field                              | Record                                                                 |
 | ----------------------------------------- | ---------------------------------------------------------------------- |
@@ -842,13 +847,13 @@ Inspect visibility after 300 ms without reading any input value. Reload B to res
 
 **Execution details:** Read enabled/static, dynamic, session rules and registered scripts with the guide's exact diagnostic commands before and after each lifecycle step. Record which sleep/reload/restart substep actually occurred. Close the inspector again after collecting results.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | NOT TESTED                                                                                                                                                                                                                                                                                                                                                                            |
+| Edge result                               | NOT TESTED                                                                                                                                                                                                                                                                                                                                                                            |
+| Chrome evidence / observed result / error | Partial: Persisted IndexedDB->DNR reconciliation on browser relaunch + `Extensions.loadUnpacked` PASSED (`ads`/`trackers` rulesets, 5 dynamic rules, 0 session rules, pixel blocked; `Chrome/P4-20-after-restart.png`). Persistent `chrome://extensions` Load unpacked restart, extension-card Reload, and >=45s idle worker sleep (blocked by CDP debugger session) stay NOT TESTED. |
+| Edge evidence / observed result / error   | Partial: Persisted IndexedDB->DNR reconciliation on browser relaunch + `Extensions.loadUnpacked` PASSED (`ads`/`trackers` rulesets, 5 dynamic rules, 0 session rules, pixel blocked; `Edge/P4-20-after-restart.png`). Persistent `edge://extensions` Load unpacked restart, extension-card Reload, and >=45s idle worker sleep (blocked by CDP debugger session) stay NOT TESTED.     |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                                                                                                                                                  |
 
 ### P4-21. Long page and observer work limits
 
@@ -891,13 +896,13 @@ Read Page diagnostics, Undo, then create another fragment with 500 rows using th
 
 **Execution details:** Record subresults for the repeated P3 safety/download cases; earlier results with protection OFF do not cover coexistence. No real website filtering effectiveness is claimed by these fixture results.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Chrome result                             | NOT TESTED                                                                                                                                                                                                                                                                                                                 |
+| Edge result                               | NOT TESTED                                                                                                                                                                                                                                                                                                                 |
+| Chrome evidence / observed result / error | Partial: All 4 extension pages idle `0` requests, export JSON free of URL/history, light/dark themes, 390px and 640px (200% zoom equivalent) zero horizontal overflow PASSED (`Chrome/P4-22-dark-390.png`). Coexistence P3-09/16/17/24 (and post-button Tab focus observation) stay NOT TESTED pending interactive grants. |
+| Edge evidence / observed result / error   | Partial: All 4 extension pages idle `0` requests, export JSON free of URL/history, light/dark themes, 390px and 640px (200% zoom equivalent) zero horizontal overflow PASSED (`Edge/P4-22-dark-390.png`). Coexistence P3-09/16/17/24 (and post-button Tab focus observation) stay NOT TESTED pending interactive grants.   |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                                                                                       |
 
 ### P4-23. Party, resource and domain constraints
 
@@ -907,10 +912,10 @@ Read Page diagnostics, Undo, then create another fragment with 500 rows using th
 
 **Expected:** Third-party rule permits the same-site B request and blocks the localhost-initiated cross-site image. Domain-constrained rule blocks only the 127.0.0.1-initiated request. Script-only rule does not block image requests. These are local DNR behavior checks, not third-party site effectiveness evidence.
 
-| Result field                              | Record                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Chrome result                             | NOT TESTED                                                     |
-| Edge result                               | NOT TESTED                                                     |
-| Chrome evidence / observed result / error | None; enter substep outcomes and sanitized evidence filenames. |
-| Edge evidence / observed result / error   | None; enter substep outcomes and sanitized evidence filenames. |
-| Defect reference                          | None newly assigned; enter a reference if this case fails.     |
+| Result field                              | Record                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Chrome result                             | PASS                                                                                                                                                                                                                                                         |
+| Edge result                               | PASS                                                                                                                                                                                                                                                         |
+| Chrome evidence / observed result / error | `third-party` allowed `127.0.0.1` (`true`) & blocked `localhost` cross-site (`false`); `domain=127.0.0.1` blocked `127.0.0.1` (`false`) & allowed `localhost` (`true`); `$script` allowed image (`true`). Evidence: `Reports/chrome-automated-results.json`. |
+| Edge evidence / observed result / error   | `third-party` allowed `127.0.0.1` (`true`) & blocked `localhost` cross-site (`false`); `domain=127.0.0.1` blocked `127.0.0.1` (`false`) & allowed `localhost` (`true`); `$script` allowed image (`true`). Evidence: `Reports/edge-automated-results.json`.   |
+| Defect reference                          | None newly assigned.                                                                                                                                                                                                                                         |

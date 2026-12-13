@@ -203,3 +203,10 @@ Phase 5 remains **NOT AUTHORIZED**.
 - [ ] Confirm copyright holder and final MIT adoption; proposal only, no root LICENSE.
 - [ ] Obtain exact repository URL and publication authorization; no remote or push.
 - [ ] Complete Phase 3/4 actual Chrome and Edge acceptance, then request Phase 5 authorization.
+
+## Windows acceptance & browser verification — 2026-12-13
+
+- [x] Fix fresh-profile `neverTouch` storage seeding pausing the download queue (`src/background/index.ts`), port-aware `||host/path` DNR matching (`src/blocker/parser.ts`), blocker initial-load race (`src/ui/blocker.tsx`), MV3 `declarativeNetRequest` manifest placement (`public/manifest.json`), and `main_frame` navigation blocking on domain blocklists (`src/blocker/compile.ts`).
+- [x] Pass full automated verification (`npm run check` with 158 unit/integration tests, `test:engine-browser` 15 tests, `test:memory`, `test:preview` 5 tests, `test:e2e` 14 tests, `npm run package`).
+- [x] Run zero-prompt acceptance checks against unmodified `dist/` in real Chrome `158.0.8127.108` and Edge `159.0.4402.55` (`8 / 47` PASS per browser, `16 / 94` total, plus `3` partial cases per browser).
+- [ ] Complete remaining `39` Chrome and `39` Edge cases requiring user permission grants, OS folder picker, toolbar `activeTab` gestures, or manual `chrome://extensions` persistence before authorizing Phase 5.
