@@ -1,6 +1,6 @@
 # Chrome Web Store Submission Listing — PageForge v0.5.0
 
-Use package: `pageforge-chrome-v0.5.0.zip` (GPL-free MIT-compatible store package; omits `ffmpeg/` WASM binary and omits `'wasm-unsafe-eval'` from CSP).
+Use package: `pageforge-chrome-v0.5.0.zip` (GPL-free store package — omits `ffmpeg/` WASM binary and `'wasm-unsafe-eval'` from CSP; MIT third-party runtime notices preserved while original PageForge code remains All Rights Reserved under `LICENSE`).
 
 ---
 

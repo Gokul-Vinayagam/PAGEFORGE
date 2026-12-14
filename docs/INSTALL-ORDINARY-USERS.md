@@ -17,12 +17,15 @@ No Developer Mode or manual file extraction is needed once published to the stor
 
 ## Option B — Direct Offline Install from This Release Package (Today, Zero Dev Tools)
 
-If you want to install PageForge right now directly from this release folder without waiting for store review:
+If you want to install PageForge right now without waiting for store review:
 
-### Step 1: Extract the ZIP once (keep the folder!)
+### Step 1: Download and extract the ZIP once (keep the folder!)
 
-- **For Google Chrome:** Download `pageforge-chrome-v0.5.0.zip`, right-click the file, and choose **Extract All...**. Choose a permanent folder (for example, `Documents\PageForge-Chrome`).
-- **For Microsoft Edge:** Download `pageforge-edge-v0.5.0.zip`, right-click the file, and choose **Extract All...**. Choose a permanent folder (for example, `Documents\PageForge-Edge`).
+- **Download directly from the live PageForge website:** **[https://pageforge-extension.web.app](https://pageforge-extension.web.app)** (click **Download for Chrome** or **Download for Edge** for automatic download).
+- **Or download directly from GitHub (`downloads/`):**
+  - **For Google Chrome:** [`downloads/pageforge-chrome-v0.5.0.zip`](../downloads/pageforge-chrome-v0.5.0.zip)
+  - **For Microsoft Edge:** [`downloads/pageforge-edge-v0.5.0.zip`](../downloads/pageforge-edge-v0.5.0.zip)
+- Right-click the downloaded `.zip` file and choose **Extract All...** into a permanent folder (for example, `Documents\PageForge-Chrome` or `Documents\PageForge-Edge`).
 
 > **Important:** Keep that extracted folder on your PC (do not delete it while using PageForge).
 

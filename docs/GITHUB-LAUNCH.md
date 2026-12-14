@@ -1,17 +1,18 @@
-# GitHub Launch Package (`pageforge` `v0.5.0`)
+# GitHub publication configuration
 
-Ready-to-publish metadata and launch assets for Astra after owner authorization:
+Target: **https://github.com/Gokul-Vinayagam/PAGEFORGE**. The owner created this
+public repository and authorized source publication on 2026-12-14 (Asia/Kolkata).
+The description is: **PageForge — A privacy-first, all-in-one browser productivity extension.**
 
-- **Recommended Repository Name:** `pageforge`
-- **Recommended Visibility & Setup:** Private/Public per owner decision; enable GitHub Actions (`Check extension` workflow) and Private Vulnerability Reporting.
-- **Recommended Short Description (<= 160 chars):**
-  `Local-first Chrome/Edge MV3 toolkit: resumable segmented downloads, opt-in blocker, page/userscript editor, local FFmpeg remuxing, and power tools.`
-- **Suggested GitHub Topics:**
-  `chrome-extension`, `edge-extension`, `manifest-v3`, `typescript`, `react`, `privacy-first`, `download-manager`, `ffmpeg-wasm`, `codemirror`, `declarative-net-request`
-- **Badges Policy:** Do **not** embed live CI status badges, license badges, or store links in `README.md` until the repository is pushed, the first `Check extension` GitHub Actions run passes, and final license adoption (`MIT` + `@ffmpeg/core` binary strategy) is approved.
-- **Release Tag Candidate:** `v0.5.0` (do NOT create or push until approved)
-- **Release Notes Source:** [RELEASE-NOTES-v0.5.0.md](RELEASE-NOTES-v0.5.0.md)
-- **Release Assets Checklist:**
-  1. Source archive: `artifacts/pageforge-source.zip` (complete Git repo + commit history, no binary WASM blobs)
-  2. Public Chrome & Edge store-safe ZIPs (`npm run release:pack`): `release/v0.5.0/pageforge-chrome-v0.5.0.zip`, `release/v0.5.0/pageforge-edge-v0.5.0.zip`, `release/v0.5.0/SHA256SUMS.txt` (GPL-free; `Remux locally (FFmpeg WASM)` cleanly disabled)
-  3. Full local extension ZIP (`npm run package`): `artifacts/pageforge-extension.zip` (for local developer use only unless GNU GPL v2.0 Corresponding Source compliance is satisfied per `docs/FFMPEG-LICENSING.md`)
+Topics: `browser-extension`, `chrome-extension`, `edge-extension`, `manifest-v3`,
+`privacy-first`, `productivity`, `typescript`.
+
+Social preview: [original 1280 × 640 PNG](assets/social-preview.png).
+Original work: Copyright © 2026 Gokul-Vinayagam. All Rights Reserved, subject to
+existing file-specific and third-party licenses. See [LICENSE](../LICENSE).
+
+## Publication scope
+
+Publish source, tests, documentation, visual assets, the live Firebase Hosting site source (`website/` → `https://pageforge-extension.web.app`), and the GPL-free single-file browser ZIPs (`downloads/pageforge-chrome-v0.5.0.zip`, `downloads/pageforge-edge-v0.5.0.zip`, `downloads/SHA256SUMS.txt`). Full developer builds containing `@ffmpeg/core` WASM (`dist/ffmpeg/`, `artifacts/pageforge-extension.zip`) remain excluded from public distribution.
+
+The live repository and [release gates](RELEASING.md) track push/CI/release status cleanly. See [release notes](RELEASE-NOTES-v0.5.0.md) and [browser gates](launch/BROWSER-GATES.md).

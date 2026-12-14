@@ -1,0 +1,19 @@
+{
+  "owner": "Gokul-Vinayagam",
+  "repository": "PAGEFORGE",
+  "visibility": "public",
+  "status": "public-source-publication-authorized",
+  "description": "PageForge \u2014 A privacy-first, all-in-one browser productivity extension.",
+  "topics": [
+    "browser-extension",
+    "chrome-extension",
+    "edge-extension",
+    "manifest-v3",
+    "privacy-first",
+    "productivity",
+    "typescript"
+  ],
+  "socialPreview": "docs/assets/social-preview.png",
+  "publicationApproval": true,
+  "binaryDistributionApproval": false
+}

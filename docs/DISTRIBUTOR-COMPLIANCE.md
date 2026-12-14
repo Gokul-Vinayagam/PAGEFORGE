@@ -10,7 +10,7 @@ These ZIP packages in `release/v0.5.0/` are built specifically for **safe public
 
 - **Excluded Restricted Binary:** `@ffmpeg/core@0.12.10` (`ffmpeg/ffmpeg-core.js` and `ffmpeg/ffmpeg-core.wasm`) is **not bundled**.
 - **Clean Manifest CSP:** `'wasm-unsafe-eval'` is omitted from `content_security_policy.extension_pages`.
-- **Included Third-Party Dependencies:** Only MIT-licensed JavaScript libraries bundled into the extension (`React`, `ReactDOM`, `CodeMirror 6`, `Lezer`, `@noble/hashes`, and transitive MIT dependencies). Full notices are included inside each ZIP in `THIRD-PARTY-NOTICES.txt`.
+- **Included Third-Party Dependencies:** Only MIT-licensed JavaScript libraries bundled into the extension (`React`, `ReactDOM`, `CodeMirror 6`, `Lezer`, `@noble/hashes`, and transitive MIT dependencies). Original PageForge source code and branding remain Copyright © 2026 Gokul-Vinayagam. All Rights Reserved under `LICENSE`. Full third-party notices are included inside each ZIP in `THIRD-PARTY-NOTICES.txt`.
 - **Affected Feature (`media.html`):**
   - **Disabled:** `Remux locally (FFmpeg WASM)` is disabled cleanly with an on-screen status explanation (`ffmpeg-status.json` -> `{"bundled":false}`).
   - **Still Working:** Observational Media Monitor (`webRequest`), HLS (`.m3u8`) and DASH (`.mpd`) manifest parsing, variant inspection, explicit DRM/encryption refusal, direct segmented downloads into the Download Manager, and every feature from Phases 1–5 (Downloads, Blocker, Visual Page Editor, CodeMirror/Userscripts, One-Click Tools, Site Modules, Video/Screenshot/PDF/Tab/Clipboard Power Tools, Optional Native Helper).

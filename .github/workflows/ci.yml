@@ -30,21 +30,5 @@ jobs:
       - run: npm run test:preview -- --output=test-results/preview
       - run: npm run test:e2e -- --output=test-results/extension
       - run: npm run package
-      - name: Preserve verification evidence, including failures
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: verification-${{ github.sha }}
-          path: |
-            artifacts/
-            test-results/
-            playwright-report/
-          if-no-files-found: warn
-          retention-days: 14
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: pageforge-unpacked-${{ github.sha }}
-          path: dist/
-          if-no-files-found: error
-          retention-days: 14
+      # Distribution hold: no build, package, trace or report artifact uploads.
+      # See docs/RELEASING.md. All verification and local package steps stay enabled.

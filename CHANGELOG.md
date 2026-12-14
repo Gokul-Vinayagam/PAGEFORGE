@@ -3,6 +3,14 @@
 Changes below describe local repository delivery. No GitHub release or push has
 been performed without user authorization.
 
+## Unreleased — repository presentation review
+
+- Add original vector branding, README, architecture/privacy illustrations and a local review package.
+- Add the owner-directed proprietary notice, preserving all prior file-specific and third-party notices.
+- Clarify source publication and FFmpeg binary distribution gates; retain the historical MIT proposal as superseded.
+- Remove automatic CI artifact uploads during the licensing hold while retaining verification and packaging steps.
+- Keep application code, tests, permissions, dependencies and acceptance results unchanged.
+
 ## 0.5.0 — local Phase 5 delivery (`main`)
 
 - **5A Page Editor:** Shadow DOM visual picker, stable selector generator, live style panel, per-origin IDB rules, SPA observer reapply, Undo last/all, and broken-selector diagnostics (`src/editor/`, `editor.html`).

@@ -1,3 +1,11 @@
+> **Historical baseline report.** Its claims below were supplied with the upload,
+> not rerun during this presentation task. Copyright direction is now all rights
+> reserved for original material, with prior-grant and third-party exceptions.
+> No compiled archive is included in the new source review delivery. References to
+> MIT release strategies are superseded by [current release gates](RELEASING.md).
+> See [current verification](launch/VERIFICATION.md) for missing evidence and pending
+> acceptance rather than treating this historical summary as launch clearance.
+
 # Delivery readiness report (`v0.5.0`)
 
 **Branch / baseline:** `main` (`v0.5.0`, implementing all 5 phases cleanly).

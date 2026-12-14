@@ -8,8 +8,8 @@ your local extension bundle.
 
 - **No telemetry, analytics, crash reporting beacons, or remote config.**
 - **No user accounts, API keys, or companion backend servers.**
-- **No browsing history logs:** PageForge never stores visited page URLs across sessions
-  as telemetry or history.
+- **No automatic browsing-history collection:** User-saved tab sessions and explicitly
+  remembered downloads can contain URLs. These are local feature data, not telemetry.
 - **No cookies, auth headers, or form values:** Observational `webRequest` listeners check
   only request method, `Content-Type`, and `Content-Length` metadata in memory; cookie
   values, passwords, tokens, and request/response bodies are never extracted or persisted.
@@ -37,5 +37,9 @@ starter rulesets). Host permissions (`http://*/*`, `https://*/*`) and optional A
 `contentSettings`, `tabs`, `userScripts`, `nativeMessaging`) remain ungranted until you
 explicitly enable features that require them.
 
-Outbound network requests occur **only** to URLs you explicitly choose to download,
-stream-inspect/remux, fetch as a filter list, or navigate to normally in your browser.
+Outbound requests from built-in workflows go to selected download, media and filter
+resources, or browser navigation targets affected by explicitly enabled tools.
+User-installed scripts are trusted code and may make their own requests or access
+page content. The no-telemetry policy for PageForge is not a safety guarantee for
+arbitrary scripts. Saved data is not encrypted by PageForge; protect the browser
+profile and review exports before sharing.

@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "pageforge-289e8"
+  },
+  "targets": {
+    "pageforge-289e8": {
+      "hosting": {
+        "pageforge": [
+          "pageforge-extension"
+        ]
+      }
+    }
+  }
+}

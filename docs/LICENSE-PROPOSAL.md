@@ -1,3 +1,5 @@
+> **Historical proposal — superseded, never adopted repository-wide.** The owner now directs an all-rights-reserved notice for original PageForge material. See [LICENSE](../LICENSE) and [third-party exceptions](THIRD-PARTY.md). The proposal below is retained as history, not current licensing instructions.
+
 # Proposed repository license — owner review only
 
 **NOT ADOPTED.** This is a proposal, not a license grant for PageForge. No root

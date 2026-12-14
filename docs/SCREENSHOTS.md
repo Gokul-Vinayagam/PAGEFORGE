@@ -1,3 +1,10 @@
+> **Launch review note:** The images and capture record below were supplied in the
+> uploaded project; this presentation task inspected them but did not repeat that
+> Chrome session. Referenced `evidence/` JSON files are absent from the uploaded
+> tracked repository. No Page Editor action screenshot or recorded download/media
+> demo was supplied. The README uses the actual available screens and links to
+> reproducible walkthroughs rather than fabricating missing evidence.
+
 # Screenshot evidence record (`v0.5.0`)
 
 Real screenshots in `docs/screenshots/` were captured from the unpacked production

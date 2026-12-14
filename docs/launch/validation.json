@@ -1,0 +1,125 @@
+{
+  "date": "2026-12-13",
+  "baseline": "4ad6fefa91b25180ec797cb93d8a2fe89f23b972",
+  "baselineCommits": 17,
+  "protectedFilesUnchanged": 304,
+  "sourceArchiveSha256": "e70ebc46df8878e8a1d7959d61afbeed904212726bf935453e69c3b6377317a0",
+  "sourceArchiveCRC": "PASS",
+  "changedMarkdownFiles": 22,
+  "localLinksAndAnchorsChecked": 139,
+  "brokenNewLinks": [],
+  "validOriginalSVGs": 9,
+  "formatCheckExit": 0,
+  "gitDiffCheckExit": 0,
+  "gitFsckExit": 0,
+  "highConfidenceSecretScan": {
+    "currentFiles": 349,
+    "historicalBlobs": 510,
+    "findings": 0,
+    "limitation": "Pattern scan is not proof of absence of secrets."
+  },
+  "historicalRestrictedBinaries": [],
+  "ciCommandsPreserved": 9,
+  "ciUploads": 0,
+  "runtimeSuites": "NOT RUN: presentation-only change",
+  "nativeBrowserAcceptance": "NOT RUN",
+  "hostedGitHubChecks": "NOT RUN",
+  "acceptanceTracker": {
+    "Chrome": {
+      "PASS": 8,
+      "NOT TESTED": 39
+    },
+    "Edge": {
+      "PASS": 8,
+      "NOT TESTED": 39
+    }
+  },
+  "visualValidation": {
+    "browserUse": "documentation rendering only",
+    "svg": [
+      {
+        "asset": "architecture.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "feature-map.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "hero.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "identity.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "logo-dark.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "logo-light.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "mark.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "privacy.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "asset": "social-preview.svg",
+        "textOutsideViewBox": []
+      },
+      {
+        "previewWidth": 1360,
+        "horizontalOverflow": false
+      },
+      {
+        "previewWidth": 390,
+        "horizontalOverflow": false
+      }
+    ],
+    "readmeImages": [
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      },
+      {
+        "loaded": true,
+        "alt": true
+      }
+    ]
+  },
+  "renderingNote": "An initial second-image screenshot timed out; single-document rendering and the subsequent SVG/layout checks passed. This did not exercise extension APIs."
+}

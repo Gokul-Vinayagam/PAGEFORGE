@@ -1,6 +1,9 @@
 node_modules/
 dist/
 artifacts/
+release/
+downloads/
+website/public/index.html
 playwright-report/
 test-results/
 coverage/

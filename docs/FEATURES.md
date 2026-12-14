@@ -22,9 +22,6 @@ host permission boundaries.
 All phases retain no telemetry/accounts/API keys/application servers/remote executable
 code, least-privilege host requests, never-touch exclusions, no form/password reading,
 no credential persistence and honest limits. User-selected filter downloads are explicit;
-no automatic remote updates. Userscripts' external-code trust/network policy and
-ffmpeg memory limits must be resolved when Phase 5 is actually authorized.
-
-Planning five phases does not prove the remaining scope fits a week or a credit
-budget. No usage meter is available to the agent; completion depends on remaining
-implementation and real browser evidence, not renumbering.
+no automatic remote updates. Userscripts are trusted user code; their network behavior is not guaranteed by
+PageForge's own no-telemetry policy. FFmpeg input bounds are not a process-memory
+guarantee. Binary redistribution remains held; see [release gates](RELEASING.md).

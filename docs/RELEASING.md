@@ -1,34 +1,62 @@
-# GitHub delivery & release procedure (`v0.5.0`)
+> **Owner decision — 2026-12-14:** Source publication to
+> `Gokul-Vinayagam/PAGEFORGE` is authorized. The owner created the public repository.
+> Remaining human browser acceptance does not block this clearly labeled source
+> preview. The FFmpeg binary hold, prior-notice exceptions and separate binary/store
+> distribution approvals remain. Earlier review gates below are retained as history;
+> check the live repository and release draft for actual publication status.
 
-**Current state:** Local release preparation complete (`v0.5.0`); no Git remote, tag,
-public GitHub release, or extension store submission has been executed by this work.
-Publishing actions require explicit authorization from the repository owner / Astra.
+# Release gates — v0.5.0
 
-Recommended repository name: **`pageforge`**
-Recommended GitHub description:
+**State: local source review. No public repository, push, tag, release or store
+submission has been performed by this preparation.** Target after explicit approval:
+`https://github.com/Gokul-Vinayagam/PAGEFORGE`, preferred visibility Public.
 
-> **Local-first Chrome/Edge MV3 toolkit: resumable segmented downloads, opt-in ad/tracker blocker, page/userscript editor, local FFmpeg media remuxing, and privacy power tools. Zero telemetry or accounts.**
+## Gate 1 — review the source presentation
 
-## Pre-Publication Checklist for Astra / Owner
+Review [README](../README.md), [branding](assets/README.md), [LICENSE](../LICENSE),
+[third-party exceptions](THIRD-PARTY.md), [verification](launch/VERIFICATION.md),
+and the exact file manifest / commit supplied with the source ZIP. The proposed root
+notice is all rights reserved; the former MIT proposal is superseded.
 
-1. **Confirm Project License ([LICENSE-PROPOSAL.md](LICENSE-PROPOSAL.md)):**
-   - Replace `[CONFIRMED COPYRIGHT HOLDER]` if adopting root MIT `LICENSE` and set `package.json` metadata.
-   - Keep `public/THIRD-PARTY-NOTICES.txt` intact (`25` MIT runtime dependencies + verbatim `GPL-2.0-or-later` notice for `@ffmpeg/core@0.12.10`).
-2. **Public Store / End-User Packages vs Full Local WASM Build ([FFMPEG-LICENSING.md](FFMPEG-LICENSING.md), [DISTRIBUTOR-COMPLIANCE.md](DISTRIBUTOR-COMPLIANCE.md)):**
-   - **Store-Safe Public Release (`npm run release:pack` → `release/v0.5.0/`):** Generates `pageforge-chrome-v0.5.0.zip` and `pageforge-edge-v0.5.0.zip` with `@ffmpeg/core` (`GPL-2.0-or-later`) and `'wasm-unsafe-eval'` **excluded**, `THIRD-PARTY-NOTICES.txt` cleaned to MIT dependencies only, `ffmpeg-status.json` set to `{"bundled":false}`, and Edge `Alt+Shift+K` shortcut set, alongside `INSTALL.md`, `PRIVACY.md`, `CHANGELOG.md`, `VERSION.json`, `SHA256SUMS.txt`, and `store-submission/` listings + `1280x800` screenshots.
-   - **Git Source Repo / `artifacts/pageforge-source.zip`:** Pure source archive (contains zero binary FFmpeg/WASM assets).
-   - **Full Local `artifacts/pageforge-extension.zip` (`npm run package`):** Bundles `dist/ffmpeg/ffmpeg-core.wasm` (`--enable-gpl`, FFmpeg `5.1.4` + `libx264` + `libx265`). **Do NOT** upload this ZIP publicly or submit it to extension stores unless GNU GPL v2.0 Section 3 Corresponding Source compliance is fulfilled (or replaced by a custom LGPL-2.1 `-c copy` WASM build).
-3. **Verify Working Tree, Artifacts & Checksums:**
-   - Run `git status --short`, `git log -5 --oneline`, and verify `artifacts/SHA256SUMS.txt` against `pageforge-extension.zip` and `pageforge-source.zip`.
-   - Confirm no `.env`, credential files, personal profiles, or Playwright test scratch artifacts are staged.
-4. **Publish Safely to Approved Repository Only:**
+Public GitHub repositories can be viewed and forked under GitHub's terms. An
+all-rights-reserved notice does not provide confidentiality or revoke existing
+file-specific licenses. Confirm this tradeoff before approving public visibility.
 
-```powershell
-git remote -v   # Confirm empty or matches approved destination
-git remote add origin "<APPROVED-REPO-URL>"
-git push -u origin main
-```
+## Gate 2 — resolve licensing questions
 
-5. **CI & Security Settings on GitHub:**
-   - Enable GitHub Actions (`Check extension` workflow in `.github/workflows/ci.yml`). Only display live CI status badges after an actual hosted workflow run succeeds.
-   - Enable private vulnerability reporting in repository security settings if desired.
+Do not treat source-only packaging as proof that the GPL integration is legally
+separate. Obtain qualified review of the intended proprietary terms and combined-work
+questions. Preserve all existing notices. No runtime architecture or component was
+changed as part of this presentation.
+
+**Compiled FFmpeg distribution remains blocked.** Public packages on `https://pageforge-extension.web.app` and in `downloads/` (`npm run release:pack`) omit `@ffmpeg/core` (`GPL-2.0-or-later`) and `'wasm-unsafe-eval'`, keeping only MIT third-party runtime notices while disabling `Remux locally (FFmpeg WASM)` cleanly. Full local builds (`npm run package` -> `artifacts/pageforge-extension.zip`) still copy `dist/ffmpeg/` and **must not be redistributed publicly** until corresponding-source obligations for FFmpeg `5.1.4`, `libx264`, `libx265`, and build scripts are resolved (or replaced by a compliant LGPL-2.1 `-c copy` WASM build). See [FFMPEG-LICENSING.md](FFMPEG-LICENSING.md) and [DISTRIBUTOR-COMPLIANCE.md](DISTRIBUTOR-COMPLIANCE.md).
+
+No alternative core, feature removal, licensing conversion or binary release is
+approved by this document. Any implementation change needs separate authorization.
+
+## Gate 3 — confirm product evidence
+
+Preserve the [acceptance tracker](FINAL-BROWSER-ACCEPTANCE.md). Its pending human
+permission prompts, file pickers, restart cases and other substeps cannot be accepted
+from screenshots or mock tests. Re-run applicable suites when implementation changes;
+do not claim that this documentation task repeated them.
+
+## Gate 4 — explicit publishing approval
+
+After review, the owner must approve the **exact commit**, destination and visibility
+before repository creation, remote configuration or push. No such actions are executed
+by these instructions. A source push is distinct from permission to publish binaries,
+create a tag, make a release or submit to a browser store.
+
+The CI workflow retains existing checks and local packaging validation but uploads
+**no build or test artifacts** during the distribution hold. This prevents binary
+release through `dist`, packaging output or unexpected files embedded in test archives.
+Logs remain available in a future hosted run. Enable artifact publication only after
+reviewing exact contents and obtaining authorization.
+
+## Gate 5 — release separately
+
+Only after licensing, browser acceptance and distribution approvals: verify archive
+contents and checksums, verify hosted CI, approve final release notes and create the
+approved tag/release. No release-complete or store-approved badge should appear before
+there is actual evidence.

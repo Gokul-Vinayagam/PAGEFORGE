@@ -1,6 +1,6 @@
 # Microsoft Edge Add-ons Submission Listing — PageForge v0.5.0
 
-Use package: `pageforge-edge-v0.5.0.zip` (GPL-free MIT-compatible store package; sets `Alt+Shift+K` as Edge's suggested global Command Palette key to avoid colliding with Edge's reserved `Ctrl+Shift+K` Duplicate Tab shortcut).
+Use package: `pageforge-edge-v0.5.0.zip` (GPL-free store package — sets `Alt+Shift+K` as Edge's suggested global Command Palette key to avoid colliding with Edge's reserved `Ctrl+Shift+K` Duplicate Tab shortcut; MIT third-party runtime notices preserved while original PageForge code remains All Rights Reserved under `LICENSE`).
 
 ---
 
